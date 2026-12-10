@@ -1,252 +1,232 @@
 ---
-title: "Final Checkoff: Voice-Integrated Calculator"
-subtitle: "E155 Final Project"
+title: "Final Checkoff"
+subtitle: "Voice-Integrated Calculator"
 author: "Eduardo Ambriz Lazo, Arthur Cary, Cheyenne Trujillo"
 format:
   html:
     toc: true
 ---
 
-Everything for the final checkoff in one place. The specs are the ones on the [Documentation](documentation.qmd) page, which is our spec tracking document. Everything below describes the firmware that runs on the board: `src/vic_proj/vic.emProject`, main file `src/mcu/midpointmain.c`.
+Firmware: `src/vic_proj/vic.emProject` (branch `dtw`). Main file: `src/mcu/midpointmain.c`. Spec write-ups: [Documentation](documentation.qmd).
 
 ## Checklist
 
-| Bring | Where it is | Ready? |
+| Item | Location | Done |
 |---|---|---|
-| Working system, no freezes or restarts | Board flashed from `src/vic_proj/vic.emProject`; templates already saved in flash | [ ] |
-| Spec tracking document | [Documentation](documentation.qmd) page, printed | [ ] |
-| Schematics, printed | `docs/images/system-schematic.jpeg`, `docs/images/breaboard-schematic.png`, `docs/images/fpga-block-diagram.png` | [ ] |
-| C code, printed | [C files](#c-files) | [ ] |
-| Verilog, printed | [Verilog files](#verilog-files) | [ ] |
-| Polished build | Wiring tidied, buttons and mic secured | [ ] |
+| Working system | Flashed from `dtw`; templates in flash | [ ] |
+| Spec tracking doc | [Documentation](documentation.qmd) | [ ] |
+| Schematics | `docs/images/system-schematic.jpeg`, `breaboard-schematic.png`, `fpga-block-diagram.png` | [ ] |
+| C code | [C files](#files) | [ ] |
+| Verilog | [Verilog files](#files) | [ ] |
+| Wiring tidy | — | [ ] |
 
-## Rubric and our evidence
+## Rubric
 
-| Category | Points | Evidence |
+| Category | Pts | Evidence |
 |---|---|---|
-| Meeting proposed specs | 12 | All 8 specs met ([summary](#specs)); shown live with the [demo script](#demo-script) |
-| Reliability | 6 | Runs continuously from power-on with no restart; templates saved in flash with a checksum and verified after writing; clicks, over-long sounds and unknown words are rejected instead of acted on |
-| Spec tracking document | 3 | [Documentation](documentation.qmd) page: 3–5 sentences per spec |
-| Verilog code quality | 3 | One module per job (`spi_rx`, `fifo`, `renderer`, `font_rom`, `oled_refresh`, `i2c_tx`) joined in `top`; testbench `src/fpga/sim/tb_top.sv` plays both the MCU and the OLED and checks the picture |
-| C code quality | 3 | One module per job, each a `.c`/`.h` pair: front end, word capture, features, DTW, recognizer, enrollment, calculator, clock, timer, modes; integer-only maths; 80 logic checks and a recognition test that run the same C on a laptop (`tests/host`) |
-| Polish and presentation | 3 | Tidy build; this page, the Documentation page and the website |
+| Specs | 12 | 8/8 met |
+| Reliability | 6 | No restarts needed; flash save with checksum; bad input rejected |
+| Spec doc | 3 | [Documentation](documentation.qmd) |
+| Verilog | 3 | 7 modules; testbench `src/fpga/sim/tb_top.sv` |
+| C | 3 | 12 modules (`.c`/`.h` pairs); integer math; host tests in `tests/host` |
+| Polish | 3 | Build, website |
 
-## Specs {#specs}
+## Specs
 
-Full write-ups are on the [Documentation](documentation.qmd) page.
-
-| Spec | Status | Demo step |
+| Spec | Status | Demo |
 |---|---|---|
-| S1: Capture sound from the mic and process it | Met | 1 (MIC level bar) |
-| S2: Let the user switch filtering off | Met | 6 |
-| S3: Let the user enroll the 19-word vocabulary | Met | 7 |
-| S4: Identify the spoken word, else ignore it | Met | 2, 8 |
-| S5: Work as a 6-digit calculator | Met (extended to 9 digits) | 2, 3 |
-| S6: Work as a timer | Met | 5 |
-| S7: Work as a clock via the RTC | Met | 1, 4 |
-| S8: Show text and numbers on the OLED | Met | every step |
+| S1 Capture and process sound | Met | 1 |
+| S2 Filter off switch | Met | 6 |
+| S3 Enroll 19 words | Met | 7 |
+| S4 Identify or ignore word | Met | 2, 8 |
+| S5 6-digit calculator | Met (9 digits) | 2, 3 |
+| S6 Timer | Met | 5 |
+| S7 Clock via RTC | Met | 1, 4 |
+| S8 OLED text | Met | all |
 
-## System overview
+## Demo
+
+| # | Say / do | Expect |
+|---|---|---|
+| 1 | Power on, speak | Splash → calculator; time on top row; MIC bar moves |
+| 2 | "seven multiply six equals" | 42 |
+| | "minus five zero equals" | -8 |
+| 3 | 9 digits, "multiply nine nine equals" | ERROR / TOO BIG |
+| 4 | "clock", "one zero three zero" | CLOCK SET TO 10:30 |
+| | "two five" | HOURS ONLY GO TO 23 |
+| 5 | "timer", "three zero start" | Counts down from 00:30 |
+| | "stop", "start" | Pause, resume |
+| | (wait) | TIME UP blinks; any word clears |
+| 6 | Hold PA1 | UART: filter OFF / filter ON |
+| 7 | Hold PA0 1 s, say words, hold PA0 | Enrollment starts, then cancels (saved set kept) |
+| | Power cycle | Still recognizes (flash) |
+| 8 | Clap / cough | SAY AGAIN |
+
+## System
 
 ```
-SPH0645 I2S mic --I2S--> STM32L432KC --SPI--> iCE40 UP5K FPGA --I2C--> SSD1306 128x64 OLED
-                           ^     ^
-                  PA0 button     PA1 button
-                  (enroll)       (filter bypass)
+SPH0645 mic --I2S--> STM32L432KC --SPI--> iCE40 UP5K --I2C--> SSD1306 OLED
+                       PA0: enroll   PA1: filter bypass
 ```
 
-The MCU does all the audio work and decides what was said. The FPGA only draws: the MCU sends it short text commands, and the FPGA renders them and refreshes the OLED by itself.
-
-## How the firmware runs
-
-Three things run at once on the MCU. The audio interrupt does the signal processing as samples arrive, the main loop does everything else, and the hardware timers keep time.
-
-### 1. Audio interrupt (every 8.2 ms)
-
-| Step | What happens | Code |
-|---|---|---|
-| Capture | SAI1 clocks the I2S mic at 4 MHz and receives 62,500 samples/s. DMA writes them into a circular buffer with no CPU work. | `mic_start()` in `midpointmain.c` |
-| Interrupt | When each half of the buffer fills (512 samples, every 8.2 ms), the DMA interrupt fires while the other half keeps filling. | `DMA2_Channel1_IRQHandler`, `audio_half()` |
-| Front end | Each sample goes through `fe_push()`. Every 256 output samples (16.4 ms) it produces one feature frame. | `frontend.c` |
-| Hand-off | The frame goes into a 32-slot queue (0.5 s of audio) for the main loop. | `fq[]` in `midpointmain.c` |
-
-### 2. Main loop (`loop_once()`, runs forever)
-
-1. **Take frames from the queue** and pass each one to `on_frame()`:
-   - `wc_feed()` decides whether a word has just ended.
-   - While enrolling, the word goes to `teach_word()`. Otherwise it goes to `recognise_word()`, and then `mode_word()` sends it to the calculator, clock or timer.
-   - A click (too short) is ignored. A sound over 0.8 s shows "TOO LONG - TRY AGAIN".
-2. **Check the PA0 button.** Held for 1 s, it starts or cancels enrollment.
-3. **Every 200 ms:**
-   - `mode_tick()` checks whether the timer reached zero (if so, TIME UP).
-   - Redraw the big digits (clock or timer), the time on the top row, and the MIC level bar.
-   - Read the PA1 button and switch the anti-alias filter off or on.
-
-The main loop never waits on audio. If it is busy, for example drawing, frames simply wait in the queue.
-
-### 3. Timers
-
-- **SysTick:** a 1 ms interrupt that counts `g_ms`. It is used for the countdown timer, button timing and screen refresh.
-- **RTC:** the STM32's real-time clock, running from the 32.768 kHz crystal, with the internal LSI oscillator as a backup if the crystal doesn't start. It keeps the time of day in hardware.
-
-### Start-up (`main()`)
-
-`hw_init()` sets the clock to 80 MHz and sets up the UART (debug log), SPI3 to the FPGA and the buttons. Then:
-
-1. `rtc_init()` starts the RTC. If it was already running and had been set, the time is kept.
-2. A short wait for the FPGA to boot, then the 2-second splash animation (`splash.c`).
-3. `fe_init()` and `wc_init()` reset the audio front end and word detector.
-4. `enr_load()` loads the saved templates from flash. If they are there, the device is ready to use.
-5. `mode_reset()` starts in calculator mode, `mic_start()` turns the mic on, and the main loop starts.
-
-## How speech recognition works
-
-### The chain, from microphone to word
-
-| # | Stage | File | What it does |
-|---|---|---|---|
-| 1 | Capture | `midpointmain.c` | I2S mic → SAI1 → DMA → interrupt every 8.2 ms |
-| 2 | Front end | `frontend.c`, `fe_tables.h` | Anti-alias filter and ÷4 to 15.6 kHz, DC removal, 12 frequency bands, one 12-byte frame every 16.4 ms |
-| 3 | Word capture | `wordcap.c` | Finds where a word starts and ends using the room's noise level, and keeps its frames |
-| 4 | Features | `ceps.c` | Turns each frame's 12 band values into 11 numbers describing the shape of the sound, not its loudness |
-| 5 | Compare | `dtw.c` | Dynamic time warping: how different two words are, allowing one to be said faster or slower |
-| 6 | Decide | `recog.c` | Picks the closest of the 57 saved recordings, or rejects the word if nothing is close enough |
-| 7 | Store | `enroll.c` | Holds the 57 recordings, records them during enrollment, saves and loads them from flash |
-| 8 | Act | `midpointmain.c`, `modes.c` | Shows the word and sends it to the calculator, clock or timer |
-
-**In one sentence:** the front end turns sound into 12 frequency bands every 16 ms, `wordcap` cuts out each word, `ceps` makes it independent of loudness, `dtw` compares it against the user's 57 saved recordings while allowing for speaking speed, and `recog` picks the closest one or rejects it if nothing is close enough.
-
-### Each stage in more depth
-
-**2. Front end (`frontend.c`).** For each microphone sample:
-
-- **Anti-alias filter:** a 64-tap linear-phase FIR, after which one sample in four is kept (62.5 kHz → 15.625 kHz). It is flat to within 0.1 dB up to 6 kHz and cuts everything from 9.6 kHz up by at least 62 dB, so high frequencies can't fold down into the speech range. While PA1 is held, the FIR is skipped and the front end just keeps every 4th sample, which lets aliasing through (spec S2).
-- **DC blocker:** removes the mic's constant offset.
-- **Band filters:** 12 band-pass filters with centres spaced evenly in pitch from 230 Hz to 5.2 kHz, where the differences between words are.
-- **Log energy:** every 256 samples (16.4 ms), the energy in each band becomes a one-byte log value, about 0.4 dB per step. The result is a 12-byte frame.
-- All of it is integer maths, fast enough to run inside the interrupt.
-
-**3. Word capture (`wordcap.c`).**
-
-- It keeps a running **noise floor**, the loudness of the room. The floor follows the room down quickly and up slowly, so a word isn't mistaken for background noise.
-- **Start:** 3 frames in a row clearly louder than the floor. The 3 frames before that are kept too, so the soft start of the word isn't lost.
-- **End:** 8 quiet frames in a row (131 ms).
-- **Rejected:** fewer than 12 frames (a click or bump), or more than 50 loud frames (0.8 s), which shows "TOO LONG".
-- **After a restart:** the first 65 ms are ignored while the filters settle. For the next half second the floor is allowed to rise quickly, so it is right before the first word.
-
-**4. Features (`ceps.c`).**
-
-- The word's average value in each band is subtracted, so loud and quiet versions of the same word look alike.
-- A DCT (a fixed 11×12 table in `fe_tables.h`) turns the 12 band values into 11 numbers describing the overall shape of the spectrum. This is the same idea as the MFCC features used in speech recognition.
-- Each number is one byte, so a word of about 35 frames takes about 400 bytes.
-
-**5. Dynamic time warping (`dtw.c`).**
-
-- Two recordings of the same word are never the same length or speed. DTW lines them up frame by frame, letting frames repeat or stretch, and finds the alignment with the smallest total difference.
-- **Frame difference:** the sum of the absolute differences of the 11 numbers.
-- **Band:** a frame may only be matched within ±8 frames (±130 ms) of the straight-line alignment. This saves time and stops unrealistic matches. Words more than twice as long as each other aren't compared at all.
-- The total is divided by the path length, so long and short words give comparable scores. The score is shown on screen in dB, for example "SEVEN 1.2 OF 1.7".
-
-**6. Decide (`recog.c`).**
-
-- The new word is compared with all 57 saved recordings, and the label of the closest one is the answer.
-- **Rejection limit:** after enrollment, each recording is compared with the other recordings of the same word. The limit is the average of those distances plus 2 standard deviations, so it adapts to how consistently this user says their words.
-- If the closest match is beyond the limit, the screen shows "SAY AGAIN (SEVEN?)" and the word is ignored (spec S4). Coughs, claps and background talk end up here.
-
-**7. Enrollment and flash (`enroll.c`, `midpointmain.c`).**
-
-- **Start:** hold PA0 for 1 s. The screen asks for each of the 19 words three times.
-- **Consistency check:** each new recording must be close to an earlier recording of the same word, or the screen asks for it again. If that happens twice in a row, the earlier recordings were probably the bad ones, so the word starts over from the new recording.
-- **Saving:**
-  1. Audio is paused.
-  2. The 16 flash pages of the last 32 KB are erased.
-  3. A header with a checksum, then the recordings (about 19 KB), are written 8 bytes at a time.
-  4. The data is read back and checked before it counts as saved. The screen says "SAVED. SAY A SUM" or "NOT SAVED - FLASH ERR".
-- **At power-up** the saved recordings load automatically. Holding PA0 during enrollment cancels it and reloads the last saved set.
-
-**Measured accuracy.** We ran the same C code on a laptop with 57 real recordings, testing each recording against the other 56. Accuracy was **98.2%** (56 of 57; the one error was "minus" heard as "plus"). The Python prototype at the midpoint got 93%.
-
-## Calculator, clock and timer
-
-`modes.c` decides where each recognized word goes.
-
-| Word | Calculator mode | Clock mode | Timer mode |
-|---|---|---|---|
-| "clock" | Go to clock mode | Back to calculator | Go to clock mode |
-| "timer" | Go to timer mode | Go to timer mode | Back to calculator |
-| Digits | Type a number | Type the time, HHMM | Type the time, MMSS ("SAY STOP FIRST" while running) |
-| plus, minus, multiply | Operators (minus first = negative number) | "NOT HERE" | "NOT HERE" |
-| equals | Show the answer | Set the time early | "NOT HERE" |
-| clear | Reset the calculator | Forget typed digits | Reset the timer |
-| start | "NOT HERE" | Set the time early | Start or resume |
-| stop | "NOT HERE" | Forget typed digits | Pause |
-
-- **Calculator (`calc.c`):** works left to right like a pocket calculator, with up to 9 digits. A result past ±999,999,999 shows "ERROR" and "TOO BIG". An answer can be chained into the next sum. The line above the big number shows the sum so far ("7 X 6 =").
-- **Clock (`clock.c`):** say the time hours first. It is set at the 4th digit ("one zero three zero" = 10:30). Impossible digits are refused as they are heard ("HOURS ONLY GO TO 23", "MINUTES ONLY GO TO 59"). It shows 00:00:00 until it has been set.
-- **Timer (`timer.c`):** digits fill from the right as MM:SS, up to 99:59. At zero the screen jumps to the timer and blinks "TIME UP" until any word is spoken. While the timer runs in another mode, the top row shows "TMR mm:ss".
-- Switching modes loses nothing: a half-typed sum waits, and the timer keeps counting.
-
-## FPGA display
-
-| Module | Job |
+| Part | Value |
 |---|---|
-| `spi_rx.sv` | Receives bytes from the MCU's SPI3 and marks the first byte of each packet |
-| `fifo.sv` | Holds bytes until the renderer is ready |
-| `renderer.sv` | Reads commands and draws into the framebuffer: `0x01` clear, `0x02` text, `0x03` blink rows, `0x04` invert, `0x05` raw pixels |
-| `font_rom.sv` + `font.mem` | 5×7 letter shapes (space to underscore), drawn at 1×, 2× or 3× size |
-| SPRAM (`SP256K` in `top.sv`) | 1 KB framebuffer: one bit per pixel of the 128×64 screen |
-| `oled_refresh.sv` | Configures the SSD1306 and copies the framebuffer to it about 40 times a second (one frame ≈ 25 ms); blanks blinking rows half the time |
-| `i2c_tx.sv` | Sends bytes to the OLED over I2C and flags a missing acknowledge |
-| `top.sv` | Joins the modules; 24 MHz internal oscillator; shows "FPGA OK" at power-on; LED on if the OLED stops responding |
+| MCU clock | 80 MHz (MSI + PLL) |
+| Mic sample rate | 62.5 kHz (SAI1, 4 MHz bit clock) |
+| After decimation | 15.625 kHz |
+| Frame | 256 samples = 16.4 ms, 12 bytes |
+| Vocabulary | 19 words × 3 = 57 templates |
+| Template storage | ~19 KB in last 32 KB of flash |
+| OLED refresh | ~40 fps |
 
-**Testbench:** `src/fpga/sim/tb_top.sv` (with `prim_models.sv`) sends the same packets the MCU sends, acts as the OLED on the I2C bus, and prints the received picture. It checks that the picture matches the commands and that every byte was acknowledged. Waveforms are in `docs/images/tb_top_waves.png` and `docs/images/tb_top-waves-1210-1419.png`.
+## Firmware loops
 
-## Demo script {#demo-script}
+**Audio interrupt** (`DMA2_Channel1_IRQHandler` → `audio_half()`), every 8.2 ms:
 
-1. **Power on (S1, S7, S8).** The splash appears, then the calculator with the time on the top row. Speak, and the MIC bar at the bottom moves. Templates load from flash, so no enrollment is needed.
-2. **Calculator (S4, S5).** "seven, multiply, six, equals" → **42**. Then "minus, five, zero, equals" → **-8**. Then "clear".
-3. **Overflow (S5).** Say nine digits, "multiply", "nine, nine, equals" → **ERROR / TOO BIG**. Then "clear".
-4. **Clock (S7).** "clock", then "one, zero, three, zero" → **CLOCK SET TO 10:30**, and the seconds count. Try "two, five": the 5 is refused ("HOURS ONLY GO TO 23"). Say "clock" again to go back.
-5. **Timer (S6).** "timer", then "three, zero, start" → counts down from 00:30. "stop" pauses, "start" resumes. At zero it blinks **TIME UP**; any word stops it. Say "timer" to go back.
-6. **Filter bypass (S2).** Hold PA1: the serial log prints "filter OFF", and "filter ON" when released.
-7. **Enrollment (S3).** Hold PA0 for 1 s and record a few words, then hold PA0 again to cancel (the saved set is reloaded). Power-cycle the board: it still recognizes words, because the templates are in flash.
-8. **Rejection (S4).** Clap or cough: "SAY AGAIN" instead of a wrong action.
+1. DMA half-buffer full (512 samples).
+2. `fe_push()` per sample → feature frame every 16.4 ms.
+3. Frame → 32-slot queue `fq[]`.
 
-## Likely questions
+**Main loop** (`loop_once()`):
 
-**Why DTW and not a neural network?** It needs a few kilobytes of RAM, runs in milliseconds on an 80 MHz MCU, and learns a new voice from three examples per word without training. A neural network would need a large training set and far more memory.
+1. Drain queue → `on_frame()` → `wc_feed()`.
+2. Word ended → `teach_word()` (enrolling) or `recognise_word()` → `mode_word()`.
+3. `check_teach_button()` (PA0, 1 s hold).
+4. Every 200 ms: `mode_tick()` (timer), redraw clock/timer/MIC bar, read PA1.
 
-**Why is it speaker-dependent?** The templates are the user's own recordings, so it adapts to any voice or accent, but each new user has to enroll, which takes a couple of minutes.
+**Timers:** SysTick 1 ms (`g_ms`: timer, buttons, refresh). RTC on 32.768 kHz LSE (LSI fallback).
 
-**Why does the FIR come before decimating?** Keeping one sample in four folds every frequency above 7.8 kHz down into the speech range (aliasing). The FIR removes those frequencies first. Holding PA1 shows what happens without it.
+**Startup** (`main()`): `hw_init()` → `rtc_init()` → splash → `fe_init()`, `wc_init()` → `enr_load()` from flash → `mode_reset()` → `mic_start()` → loop.
 
-**Why split the MCU and FPGA?** Audio needs most of the MCU's time. The FPGA turns a few bytes per update into pixels and refreshes the OLED on its own, so the MCU never spends time on the 1 KB screen transfer.
+## Speech recognition
 
-**What if the room is noisy?** The noise floor follows the room, so detection keeps working. Recognition is best when enrollment is done in the same room, because the templates include the room's sound.
+| # | Stage | File | Does |
+|---|---|---|---|
+| 1 | Capture | `midpointmain.c` | I2S → SAI1 → DMA → IRQ |
+| 2 | Front end | `frontend.c`, `fe_tables.h` | FIR + ÷4, DC block, 12 bands, log energy |
+| 3 | Word capture | `wordcap.c` | Start/end of word vs. noise floor |
+| 4 | Features | `ceps.c` | 12 bands → 11 loudness-independent values |
+| 5 | Compare | `dtw.c` | Time-warped distance between two words |
+| 6 | Decide | `recog.c` | Closest of 57, or reject |
+| 7 | Store | `enroll.c` | Enrollment, templates, flash save/load |
+| 8 | Act | `modes.c` | Route word to calc / clock / timer |
 
-**What if two words sound alike?** "Plus" and "minus" are the closest pair, and they caused our only offline error. The rejection limit avoids wild guesses, and the user can say the word again.
+### Details
 
-**How fast is it?** The word ends after 131 ms of quiet, and comparing it against all 57 templates takes a few milliseconds, so the result appears almost immediately.
+**Front end** (`frontend.c`)
 
-**What if the power goes off while saving?** The checksum won't match, so at the next power-up the saved data is treated as missing and the user is asked to enroll again. Half-written templates are never loaded.
+- FIR: 64 taps, linear phase. Passband 0–6 kHz (±0.1 dB). ≥62 dB attenuation ≥9.6 kHz.
+- Decimate ÷4: 62.5 → 15.625 kHz. PA1 held: FIR skipped, every 4th sample kept.
+- DC blocker: pole 0.995.
+- 12 band-pass biquads, 230 Hz–5.2 kHz, log-spaced.
+- Log energy per band per 256 samples, 1 byte, ~0.4 dB/step.
+- Fixed-point only.
 
-## Known limitations
+**Word capture** (`wordcap.c`)
 
-- The timer is checked every 200 ms, so "TIME UP" can appear up to 0.2 s late.
-- The calculator allows 9 digits, more than the 6 in spec S5.
-- If the 32.768 kHz crystal fails to start, the RTC falls back to the internal LSI oscillator, which can drift seconds per hour.
+| Rule | Value |
+|---|---|
+| Start | 3 loud frames in a row |
+| End | 8 quiet frames (131 ms) |
+| Pre-roll kept | 3 frames |
+| Min length | 12 frames (else ignored as click) |
+| Max length | 50 loud frames / 0.8 s (else TOO LONG) |
+| Noise floor | Falls fast, rises slow |
+| After reset | Ignore 4 frames (65 ms), then fast rise for 32 frames (0.5 s) |
 
-## Files to print
+**Features** (`ceps.c`)
 
-### C files {#c-files}
+- Subtract each band's mean over the word (removes loudness).
+- DCT, 11×12 table in `fe_tables.h` (cepstrum, like MFCC).
+- 11 × int8 per frame.
 
-All in `src/mcu/`, built by `src/vic_proj/vic.emProject`:
+**DTW** (`dtw.c`)
 
-- **Main program:** `midpointmain.c`
-- **Recognition:** `frontend.c/.h`, `fe_tables.h`, `wordcap.c/.h`, `ceps.c/.h`, `dtw.c/.h`, `recog.c/.h`, `enroll.c/.h`, `words.h`
-- **Application:** `calc.c/.h`, `clock.c/.h`, `timer.c/.h`, `modes.c/.h`, `splash.c/.h`
-- **Laptop tests:** `tests/host/vic_eval.c`, `calc_test.c`, `modes_test.c`, `wav.c/.h`, `Makefile`
+- Frame cost: sum of |differences| of 11 values.
+- Band: ±8 frames around scaled diagonal.
+- Length ratio > 2: not compared.
+- Normalized by path length. Shown in dB ("SEVEN 1.2 OF 1.7").
 
-### Verilog files {#verilog-files}
+**Decide** (`recog.c`)
 
-All in `src/fpga/`: `top.sv`, `spi_rx.sv`, `fifo.sv`, `renderer.sv`, `font_rom.sv` (+ `font.mem`), `oled_refresh.sv`, `i2c_tx.sv`; testbench `sim/tb_top.sv` and `sim/prim_models.sv`. Pin constraints: `src/pins.pdc`.
+- Pick label of nearest of 57 templates.
+- Limit = mean + 2·SD of each template's distance to its nearest same-word template.
+- Distance > limit → "SAY AGAIN (SEVEN?)", ignored.
+
+**Enrollment / flash** (`enroll.c`, `midpointmain.c`)
+
+- PA0 1 s → prompts each word 3 times.
+- New take must be within a fixed distance (`ENR_REPEAT_LIMIT`) of an earlier take of that word, else retake. Two misses in a row → restart that word from the new take.
+- Save: audio paused → erase 16 pages → write header (checksum) + data, 8 bytes at a time → read back and verify → "SAVED. SAY A SUM" / "NOT SAVED - FLASH ERR".
+- Power-up: `enr_load()`; bad checksum = treated as not enrolled.
+- PA0 during enrollment: cancel, reload saved set.
+
+**Accuracy:** 98.2% (56/57), firmware C on 57 recordings, each tested against the other 56. One error: minus → plus. Python prototype: 93%.
+
+## Modes
+
+| Word | Calculator | Clock | Timer |
+|---|---|---|---|
+| clock | → clock | → calculator | → clock |
+| timer | → timer | → timer | → calculator |
+| 0–9 | Enter number | HHMM | MMSS (SAY STOP FIRST if running) |
+| plus / minus / multiply | Operator (leading minus = negative) | NOT HERE | NOT HERE |
+| equals | Result | Set early | NOT HERE |
+| clear | Reset | Cancel entry | Reset |
+| start | NOT HERE | Set early | Start / resume |
+| stop | NOT HERE | Cancel entry | Pause |
+
+| Mode | Notes |
+|---|---|
+| Calculator (`calc.c`) | Left to right; 9 digits; > ±999,999,999 → ERROR / TOO BIG; results chain |
+| Clock (`clock.c`) | Set at 4th digit; bad hour/minute digits refused; 00:00:00 until set |
+| Timer (`timer.c`) | Max 99:59; at zero jumps to timer, TIME UP blinks; top row shows TMR mm:ss in other modes |
+
+Switching modes keeps state.
+
+## FPGA
+
+| Module | Function |
+|---|---|
+| `spi_rx.sv` | SPI bytes from MCU; flags packet start |
+| `fifo.sv` | Byte buffer |
+| `renderer.sv` | Commands: `0x01` clear, `0x02` text, `0x03` blink, `0x04` invert, `0x05` raw |
+| `font_rom.sv`, `font.mem` | 5×7 font, 0x20–0x5F; scale 1–3 |
+| `SP256K` (in `top.sv`) | 1 KB framebuffer, SPRAM |
+| `oled_refresh.sv` | SSD1306 init + framebuffer copy, ~25 ms/frame |
+| `i2c_tx.sv` | I2C to OLED; NACK flag |
+| `top.sv` | 24 MHz HSOSC; "FPGA OK" at boot; LED on NACK |
+
+Testbench: `sim/tb_top.sv`, `sim/prim_models.sv`. Acts as MCU and OLED; checks picture and ACKs. Waves: `docs/images/tb_top_waves.png`, `tb_top-waves-1210-1419.png`.
+
+## Q&A
+
+| Question | Answer |
+|---|---|
+| Why DTW, not a neural net? | KB of RAM, ms of compute, 3 examples per word, no training set |
+| Speaker-dependent? | Yes. Templates are the user's voice; new user re-enrolls |
+| Why FIR before ÷4? | Without it, >7.8 kHz aliases into speech band (PA1 demo) |
+| Why MCU + FPGA? | FPGA handles drawing and OLED refresh; MCU stays on audio |
+| Noisy room? | Floor adapts; enroll in the same room |
+| Similar words? | Plus/minus closest; rejection limit prevents wild guesses |
+| Latency? | 131 ms end-of-word wait + a few ms DTW |
+| Power loss during save? | Checksum fails → not loaded → re-enroll |
+
+## Limitations
+
+- Timer checked every 200 ms: TIME UP up to 0.2 s late.
+- Calculator 9 digits vs. 6 in S5.
+- LSE fails → LSI → seconds/hour drift.
+
+## Files {#files}
+
+**C** (`src/mcu/`):
+
+| Group | Files |
+|---|---|
+| Main | `midpointmain.c` |
+| Recognition | `frontend`, `fe_tables.h`, `wordcap`, `ceps`, `dtw`, `recog`, `enroll`, `words.h` |
+| Application | `calc`, `clock`, `timer`, `modes`, `splash` |
+| Host tests | `tests/host/vic_eval.c`, `calc_test.c`, `modes_test.c`, `wav.c/.h`, `Makefile` |
+
+**Verilog** (`src/fpga/`): `top.sv`, `spi_rx.sv`, `fifo.sv`, `renderer.sv`, `font_rom.sv`, `font.mem`, `oled_refresh.sv`, `i2c_tx.sv`; `sim/tb_top.sv`, `sim/prim_models.sv`. Pins: `src/pins.pdc`.
