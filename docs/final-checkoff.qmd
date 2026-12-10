@@ -235,7 +235,6 @@ The main loop never waits on audio. If it is busy, for example drawing, frames s
 - The timer is checked every 200 ms, so "TIME UP" can appear up to 0.2 s late.
 - The calculator allows 9 digits, more than the 6 in spec S5.
 - If the 32.768 kHz crystal fails to start, the RTC falls back to the internal LSI oscillator, which can drift seconds per hour.
-- The comment at the top of `midpointmain.c` still mentions older on-screen text ("MATCH…", "NOT A WORD"). The code itself shows "SEVEN 1.2 OF 1.7" and "SAY AGAIN (SEVEN?)".
 
 ## Files to print
 

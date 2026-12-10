@@ -13,9 +13,9 @@
  * Teaching it your voice (enroll.c): hold the button on PA0 (A0 on the Nucleo, to GND) for one second.
  * The screen asks for every word three times; say each when prompted. If a recording does not sound like
  * the earlier ones it asks again. When the last word is done the screen says DONE and the device starts
- * recognising: the middle of the screen shows the word it heard and, underneath, how close the match was
- * ("MATCH 1.2 OF 1.7": distance of this word and the limit, in dB). NOT A WORD means it was too far from
- * everything taught. Hold PA0 again to teach again, or to cancel while teaching.
+ * recognising: under the big number the screen shows the word it heard and how close the match was
+ * ("SEVEN 1.2 OF 1.7": distance of this word and the limit, in dB). SAY AGAIN (SEVEN?) means it was too
+ * far from everything taught, so it was ignored. Hold PA0 again to teach again, or to cancel while teaching.
  * When teaching finishes, the recordings are saved in flash (last 32 KB) and loaded again at power-up,
  * so teaching is needed only once. Teaching again replaces them; cancelling keeps the old ones.
  *
