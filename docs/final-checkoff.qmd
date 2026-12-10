@@ -1,0 +1,150 @@
+---
+title: "Final Checkoff: Voice-Integrated Calculator"
+subtitle: "E155 Final Project"
+author: "Eduardo Ambriz Lazo, Arthur Cary, Cheyenne Trujillo"
+format:
+  html:
+    toc: true
+---
+
+## What to bring
+
+| Requirement | Where it is | Ready? |
+|---|---|---|
+| Working system, no freezes or restarts | Board flashed from `src/vic_proj/vic.emProject` (branch `dtw`) | [ ] |
+| Spec tracking document | [Spec tracking](#spec-tracking) below | [ ] |
+| Printed schematics | `docs/images/system-schematic.jpeg`, `docs/images/breaboard-schematic.png` | [ ] |
+| Printed C code | [C files](#c-files) below | [ ] |
+| Printed Verilog | [Verilog files](#verilog-files) below | [ ] |
+| Polished build | Wiring tidied, buttons and mic secured | [ ] |
+
+### Rubric (30 points)
+
+| Category | Points | Our evidence |
+|---|---|---|
+| Meeting proposed specs | 12 | Spec tracking table; live demo |
+| Reliability | 6 | Runs continuously; teaching saved in flash survives power-off |
+| Spec tracking document | 3 | This page |
+| Verilog code quality | 3 | Separate modules for SPI, FIFO, renderer, font, OLED refresh and I2C; `tb_top.sv` testbench |
+| C code quality | 3 | One module per job (front end, word capture, DTW, recognizer, teaching, calculator, clock, timer, modes); 80 unit tests on a laptop |
+| Polish and presentation | 3 | Tidy build; this page and the website |
+
+## Spec tracking {#spec-tracking}
+
+Status key: **Met**, **Met (design changed)**, **Partly met**, **Not met**.
+
+### S1. Microphone capture — Met (design changed)
+
+*Spec: the MCU clocks one PDM mic at 1.25 MHz using SPI1, and DMA fills a 4-block circular buffer with no lost blocks over 10 minutes.*
+
+We replaced the PDM microphone with an I2S microphone (SPH0645), which does its own digital conversion and gives cleaner samples. The MCU reads it through the SAI1 peripheral at 62.5 kHz. DMA fills a circular buffer in two halves, and an interrupt processes each half as it fills (every 8.2 ms), so the CPU never copies audio by hand. The system has run continuously during testing with no stalls, but we did not add a counter for dropped blocks, so the 10-minute "no lost blocks" figure is not formally measured.
+
+### S2. Decimation and anti-alias filter — Met (design changed)
+
+*Spec: a 4th-order CIC (÷20) and a 48-tap polyphase FIR (÷4) decimate to 15.625 kHz. The FIR passes 0–6 kHz and attenuates 9.6 kHz and above by at least 40 dB. A button bypasses the FIR to show aliasing.*
+
+Because the I2S microphone outputs ordinary samples, there is no PDM bitstream and the CIC stage is not needed. A single 64-tap linear-phase FIR decimates by 4 from 62.5 kHz to 15.625 kHz. From its coefficients, the filter is flat to within 0.1 dB from 0 to 6 kHz and attenuates everything at 9.6 kHz and above by at least 62 dB, beating the 40 dB target. Holding the button on PA1 bypasses the filter so the aliasing can be shown.
+
+### S3. Feature frames — Met
+
+*Spec: every 256 samples (16.384 ms) the MCU outputs a 12-byte frame of the log energy of 12 frequency bands, each 8 bits.*
+
+`frontend.c` passes the 15.625 kHz audio through 12 band-pass filters spaced evenly in pitch (230 Hz to about 5 kHz). Every 256 samples it outputs the log energy of each band as one byte, giving a 12-byte frame every 16.384 ms. All the arithmetic is fixed-point integer math, so it fits easily inside the audio interrupt.
+
+### S4. Word detection — Met (limits differ slightly)
+
+*Spec: three loud frames start a word, 8 quiet frames (131 ms) end it, a 3-frame pre-roll is kept, so words are 5–50 frames long.*
+
+`wordcap.c` starts a word after 3 loud frames in a row, ends it after 8 quiet frames (131 ms), and keeps 3 frames from before the start. "Loud" is measured against a noise floor that keeps adapting to the room. To reject clicks and bumps, we raised the shortest accepted word from 5 to 12 frames; real words in our recordings were 22–48 frames. The longest is 50 loud frames (0.8 s), as specified, and anything longer is rejected with "TOO LONG".
+
+### S5. Enrollment saved in flash — Met
+
+*Spec: the user records 3 examples of each of the 19 words (57 templates), stored in internal flash and kept through a power cycle.*
+
+Holding PA0 for one second starts teaching, and the screen prompts for each of the 19 words three times. A take that sounds too different from the earlier ones is refused and asked for again. When teaching finishes, the 57 templates (about 19 KB) are written to the last 32 KB of flash with a checksum, read back and verified. They load automatically at power-up, so teaching is only needed once.
+
+### S6. Timer — Partly met
+
+*Spec: "timer three zero start" counts down 30 s, accurate to ±0.1 s, using a hardware timer's output-compare interrupt; "stop" pauses, "clear" resets, and the display blinks at zero.*
+
+Saying "timer" opens timer mode; then "three zero start" counts down 30 s, "stop" pauses, "start" resumes, "clear" resets, and the display blinks "TIME UP" at zero. Timing uses the 1 ms SysTick hardware timer interrupt rather than a separate output-compare channel. The main loop checks for zero every 200 ms, so the alarm can appear up to 0.2 s late, which is outside the ±0.1 s target. Checking more often, or using a timer compare interrupt, would fix this.
+
+### S7. Recognition accuracy ≥ 90% — Met offline (live test: ____ / 95)
+
+*Spec: at least 90% of 95 test words (5 per word) from the enrolled user in a quiet room, with ≥ 200 ms pauses, are recognized correctly.*
+
+Running the exact firmware code on a laptop against 57 real recordings (each tested against the others), recognition was 98.2% (56 of 57; the one error was minus heard as plus). Our Python prototype at the midpoint reached 93%. On the board, recognition worked reliably in our own testing. Live result with 95 words: ____ / 95 = ____%.
+
+### S8. Display within 500 ms — Met (estimated; measured: ____ ms)
+
+*Spec: the recognized word appears on the OLED within 500 ms of the end of speech.*
+
+The end of a word is confirmed after 131 ms of quiet. Comparing it against all 57 templates with DTW takes a few milliseconds at 80 MHz, and the display command takes well under a millisecond, so the expected delay is about 150 ms. In use, the result appears with no noticeable lag. Measured: ____ ms.
+
+### S9. Calculator — Met (9 digits instead of 6)
+
+*Spec: "seven multiply six equals" shows 42. Supports +, −, × on integers up to 6 digits, negative results, an error on overflow; "clear" resets.*
+
+"Seven multiply six equals" shows 42, and "clear" resets. Addition, subtraction, multiplication, negative numbers and negative results all work, evaluated left to right like a pocket calculator, and an answer can be chained into the next sum. We raised the limit from 6 to 9 digits because the large font has room for it; results beyond ±999,999,999 show "ERROR / TOO BIG". The logic is covered by 24 unit tests.
+
+### S10. Clock — Met
+
+*Spec: "clock" shows HH:MM:SS from the MCU's RTC, drifting less than 1 s per hour.*
+
+Saying "clock" shows HH:MM:SS from the STM32's real-time clock, and saying it again returns to the calculator. The RTC runs from the Nucleo's 32.768 kHz crystal (typically ±20 ppm, about 0.07 s per hour), well within 1 s per hour. The time is set by voice ("1 0 3 0" sets 10:30), with checks that reject impossible times. It shows 00:00:00 until it is set, and it keeps running across a reset.
+
+### S11. FPGA display — Met (design changed)
+
+*Spec: the FPGA receives display commands from the MCU over SPI, renders text from fonts in SPRAM in at least 2 sizes into a 1 KB framebuffer, and refreshes the 128×64 SSD1306 OLED at ≥ 30 frames/s over its own 4 MHz SPI.*
+
+The FPGA receives commands from the MCU over SPI (clear, text, blink, invert, raw image) and draws text in 3 sizes into a 1 KB framebuffer stored in SPRAM. The font is in a separate block-RAM ROM. Our OLED module only has an I2C interface, so the FPGA drives it over I2C instead of SPI. A full screen takes about 25 ms to send, which is about 40 frames per second, meeting the 30 fps target.
+
+## Demo script
+
+1. **Power on.** The splash screen appears, then the calculator. Templates load from flash, so no teaching is needed.
+2. **Calculator.** Say "seven, multiply, six, equals" → **42**. Then "minus, five, zero, equals" → **−8**. Then "clear".
+3. **Overflow.** Say a 9-digit number, "multiply", "nine, nine, equals" → **ERROR / TOO BIG**.
+4. **Clock.** Say "clock", then "one, zero, three, zero" → the clock is set to 10:30 and counts. Say "clock" again to go back.
+5. **Timer.** Say "timer", then "three, zero, start" → it counts down from 00:30. Say "stop" (pause), then "start" (resume). At zero it blinks **TIME UP**; any word clears it.
+6. **Anti-aliasing (S2).** Hold the PA1 button to bypass the filter (shown on the UART log).
+7. **Teaching (S5).** Hold PA0 for one second, record a few words, cancel with PA0. Power-cycle the board to show the saved templates still work.
+8. **Rejection.** Clap or cough: it is rejected rather than guessed.
+
+## Likely questions
+
+**How does recognition work?** Each word becomes a sequence of 12-band energy frames, compressed to 11 numbers per frame that ignore overall loudness. DTW compares it with all 57 saved templates while stretching time, so speaking faster or slower still matches. The closest template wins, unless it is farther than a threshold learned from how similar the user's own three takes were, in which case the word is rejected.
+
+**Why DTW instead of a neural network?** It needs only a few kilobytes of RAM, runs in milliseconds on the MCU, and learns a new voice from three examples per word without any training.
+
+**Why the I2S mic instead of PDM?** The I2S mic converts to samples itself, removing the CIC stage and freeing CPU time, and it gave a cleaner signal.
+
+**Why split work between the MCU and FPGA?** Audio processing needs most of the MCU's time. The FPGA turns short text commands into pixels and refreshes the OLED by itself, so the MCU sends only a few bytes per update.
+
+**How is the noise floor tracked?** It follows the room downward quickly and upward slowly, so a word is not mistaken for background noise. It ignores the first 65 ms after a restart while the filters settle, then adapts quickly for half a second so it is correct before the first word.
+
+**What happens to flash during saving?** Audio is paused, the 16 save pages are erased and written 8 bytes at a time, and the data is read back and checked against the checksum before it counts as saved.
+
+## Files to print
+
+### C files {#c-files}
+
+All in `src/mcu/`, compiled by `src/vic_proj/vic.emProject`:
+
+- **Main program:** `midpointmain.c`
+- **Recognition:** `frontend.c/.h`, `fe_tables.h`, `wordcap.c/.h`, `ceps.c/.h`, `dtw.c/.h`, `recog.c/.h`, `enroll.c/.h`, `words.h`
+- **Application:** `calc.c/.h`, `clock.c/.h`, `timer.c/.h`, `modes.c/.h`, `splash.c/.h`
+- **Tests (laptop):** `tests/host/vic_eval.c`, `calc_test.c`, `modes_test.c`, `wav.c/.h`
+
+### Verilog files {#verilog-files}
+
+All in `src/fpga/`: `top.sv`, `spi_rx.sv`, `fifo.sv`, `renderer.sv`, `font_rom.sv` (+ `font.mem`), `oled_refresh.sv`, `i2c_tx.sv`. Pin constraints: `src/pins.pdc`.
+
+Testbench in `src/fpga/sim/`: `tb_top.sv` (acts as the MCU and the OLED, and prints the received picture) and `prim_models.sv`. Waveforms: `docs/images/tb_top_waves.png`, `docs/images/tb_top-waves-1210-1419.png`. Block diagram: `docs/images/fpga-block-diagram.png`.
+
+## Still to do before checkoff
+
+- [ ] Run the 95-word live test (S7) and fill in the result.
+- [ ] Measure end-of-speech to display time (S8) and fill it in.
+- [ ] Decide on the timer accuracy fix (S6): check for zero every 10 ms instead of 200 ms.
+- [ ] Merge `dtw` into `main` (`main`'s docs and testbench are already merged into `dtw`).
+- [ ] Publish the website (`quarto publish gh-pages` from `docs/`).
