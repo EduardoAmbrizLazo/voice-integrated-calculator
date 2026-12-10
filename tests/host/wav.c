@@ -6,7 +6,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "wav.h"
-#include "recognizer.h"
 
 static uint32_t rd32(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 static uint16_t rd16(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
@@ -92,8 +91,3 @@ int32_t *wav_load_rate(const char *path, int rate, double cutoff, double full_sc
     return y;
 }
 
-/* REC_FS with a 7 kHz cutoff, 16-bit full scale -> +-2^17 like the mic's 18-bit samples. */
-int32_t *wav_load(const char *path, int *n_out)
-{
-    return wav_load_rate(path, REC_FS, 7000.0, 131072.0, n_out);
-}
