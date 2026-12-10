@@ -17,6 +17,8 @@ website:
       - href: team.qmd
       - href: midpoint-report.qmd
         text: Midpoint Report
+      - href: final-checkoff.qmd
+        text: Final Checkoff
 
 format:
   html:
