@@ -12,27 +12,26 @@ title: Documentation
 - S7: Work as a clock via the RTC
 - S8: Show text and numbers on the OLED
 
+### S1: Capture sound from the mic and process it: Met
+The microphone streams audio into the microcontroller continuously in the background, so the processor is free to do other work while sound arrives. We clean up the signal by removing its constant offset and filtering out unneeded high frequencies, then summarize each short slice of audio as its loudness across a set of pitch bands, much like how the ear hears. A word detector compares that loudness against the room's background noise to find where each word starts and ends.
 
-### S1 – Capture sound from the microphone and process it: Met
-The STM32's SAI1 peripheral clocks the I2S MEMS microphone at 4 MHz and collects 62,500 samples per second over DMA without using the CPU. The front end removes the DC offset and runs an anti-alias FIR filter that brings the rate down to 15.6 kHz. A bank of 12 band-pass filters then turns each 16 ms of audio into one set of 12 loudness values, which is what the recognizer works with. A word detector watches the loudness against an adaptive noise floor, so it finds where each spoken word starts and ends, and the on-screen level meter shows the mic responding in real time.
+### S2: Let the user switch filtering off: Met
+A dedicated push button turns the anti-alias filter off for as long as it is held down. This lets the user directly compare how the system hears and recognizes speech with and without filtering in the same session. Each change is also reported over the serial port, which confirms the button is working.
 
-### S2 – Let the user switch filtering off: Met
-A push button on PA1 (A1 on the Nucleo, wired to ground) turns off the anti-alias FIR while it is held down. Without the filter, the front end simply keeps every 4th sample. The firmware prints "filter ON" and "filter OFF" on the serial port each time the button changes, which confirms the switch. This lets us compare recognition with and without the filter during the demo.
+### S3: Let the user enroll the 19-word vocabulary: Met
+Holding the enrollment button starts a guided session in which the screen prompts the user to say each word several times. Each new recording is checked against the user's earlier ones, and a take that sounds noticeably off is asked for again so a cough or stumble doesn't spoil a word. When enrollment finishes, the recordings are saved in the microcontroller's flash memory and loaded again at every power-up, so enrollment is only needed once. Because the templates come from the current user's own voice, anyone can re-enroll and the device adapts to them.
 
-### S3 – Let the user enroll the 19-word vocabulary: Met
-Holding the button on PA0 (A0) for one second starts enrollment. The OLED then asks for each of the 19 words (ZERO–NINE, PLUS, MINUS, MULTIPLY, EQUALS, CLEAR, CLOCK, TIMER, START, STOP) three times. If a recording sounds too different from the earlier ones it is refused and asked for again, so one bad take can't spoil a word. Holding PA0 again cancels enrollment or starts it over for a new user. When enrollment finishes, all 57 recordings are saved to the last 32 KB of internal flash with a checksum, read back and verified, and loaded again at every power-up, so enrollment is only needed once. Cancelling keeps the previously saved recordings.
+### S4: Identify the spoken word, or ignore it: Met
+Each spoken word is compared with every enrolled recording using dynamic time warping, which lines the recordings up in time so a match still works when the user speaks faster or slower than during enrollment. The closest match is accepted only if it is close enough. Anything too far from every enrolled word is shown as "SAY AGAIN" and ignored, so background chatter and unknown words don't trigger actions.
 
-### S4 – Identify the spoken word, or ignore it: Met
-Each detected word is compared with all enrolled recordings using dynamic time warping, which allows for the user speaking faster or slower than when they enrolled. The closest match is shown on the OLED along with its distance and the acceptance limit ("SEVEN 1.2 OF 1.7"). If even the closest match is beyond the limit, the screen shows "SAY AGAIN (SEVEN?)" and the input is ignored. That rejection is what keeps coughs, background talk and unknown words from being acted on.
+### S5: Work as a 6-digit calculator: Met
+Recognized words drive the calculator directly: number words build values digit by digit (up to nine digits, more than the six we planned), and "plus", "minus", "multiply", "equals" and "clear" perform the matching operations. Results can chain into the next operation, and negative results and overflow are handled cleanly. The current entry and the result are shown on the display as the user speaks.
 
-### S5 – Work as a 6-digit calculator: Met (extended to 9 digits)
-Recognized words drive the calculator in calc.c: "seven multiply six equals" shows 42. It handles addition, subtraction and multiplication, negative numbers and results, chaining one operation into the next, and "clear". We extended the limit from 6 to 9 digits because the large font has room for it; a result beyond ±999,999,999 shows "ERROR" and "TOO BIG". The calculator is covered by 24 unit tests that run on a laptop.
+### S6: Work as a timer: Met
+Saying "timer" switches the device into timer mode. The user says the time as digits and then "start" to count down; "stop" pauses, "start" resumes and "clear" resets, all hands-free. The countdown is timed by a 1 ms hardware timer interrupt, so it keeps counting while audio processing runs. The time left is shown on the display, and the screen blinks "TIME UP" at zero.
 
-### S6 – Work as a timer: Met
-Saying "timer" opens timer mode and saying it again returns to the calculator. Digits set the time as MM:SS ("three zero start" counts down 30 s), "stop" pauses, "start" resumes and "clear" resets; the longest timer is 99:59. At zero the OLED blinks "TIME UP" until any word is spoken. Timing uses the 1 ms SysTick interrupt; the main loop checks for zero every 200 ms, so the alarm can appear up to 0.2 s late.
+### S7: Work as a clock via the RTC: Met
+The clock runs on the microcontroller's built-in real-time clock, a dedicated hardware timer that keeps counting independently of the main program. The user sets it by voice after saying "clock", hours first ("one zero three zero" sets 10:30), and impossible times are refused; until then it shows 00:00:00. Because it is separate hardware, heavy audio processing never causes the displayed time to drift or stall.
 
-### S7 – Work as a clock via the RTC: Met
-The STM32's real-time clock runs from the 32.768 kHz LSE crystal, or the internal LSI oscillator if the crystal doesn't start. Saying "clock" opens clock mode, and the time is set by voice as four digits ("one zero three zero" sets 10:30), with checks that reject impossible hours and minutes. It shows 00:00:00 until it has been set, and it keeps running through a reset. The current time is shown as HH:MM:SS on the top row of the OLED in every mode and redrawn five times a second. Because it's a hardware RTC, timekeeping keeps going regardless of what the audio and recognition code is doing.
-
-### S8 – Show text and numbers on the OLED: Met
-The MCU sends short SPI commands (clear, text, blink, invert, raw pixels) to the iCE40 FPGA. The FPGA draws characters at 1×–3× size into a framebuffer in its SPRAM and continuously refreshes the SSD1306 OLED over I2C about 40 times per second. On power-up the FPGA shows "FPGA OK" by itself, which confirms the FPGA, OLED and wiring work even without the MCU. A simulation testbench confirmed that the received picture matches the commands sent and that the OLED acknowledged every byte. On the hardware, the screen displays the clock, recognized words and enrollment prompts as expected.
+### S8: Show text and numbers on the OLED: Met
+The microcontroller sends short commands such as "write this text here" or "clear the screen", and the FPGA handles all the drawing and keeps the OLED constantly refreshed. This frees the microcontroller to focus on audio and recognition. On power-up the FPGA shows its own "FPGA OK" message, and both simulation and hardware testing confirmed the screen matched exactly what was sent.
