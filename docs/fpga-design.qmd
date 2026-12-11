@@ -1,3 +1,47 @@
 ---
 title: FPGA Design
 ---
+
+## Overview
+
+The FPGA (iCE40 UP5K) drives the OLED so that the MCU can spend its time on audio. The MCU sends short commands over SPI, such as "clear the screen" or "write this text at this position and size." The FPGA renders each command into a 1 KB framebuffer and continuously copies the framebuffer to the SSD1306 OLED over I2C. Drawing and refreshing are independent, so the MCU can change one line without redrawing the screen. At power-up the FPGA displays "FPGA OK" on its own. An LED turns on if the OLED does not acknowledge an I2C transfer.
+
+## Block Diagram
+
+![FPGA block diagram.](images/fpga-block-diagram.png){width=100%}
+
+## Modules
+
+| Module | Function |
+|---|---|
+| `top.sv` | Top level. 24 MHz internal oscillator (HSOSC), SPRAM framebuffer, boot message, NACK LED |
+| `spi_rx.sv` | Synchronizes SCK, MOSI and CS to the system clock and outputs one byte at a time; flags the first byte of each packet |
+| `fifo.sv` | Buffers received bytes until the renderer is ready |
+| `renderer.sv` | Decodes commands and writes pixels into the framebuffer |
+| `font_rom.sv`, `font.mem` | 5×7 font for ASCII 0x20–0x5F |
+| `oled_refresh.sv` | Sends the SSD1306 initialization sequence, then copies the framebuffer to the OLED (about 25 ms per frame) |
+| `i2c_tx.sv` | I2C controller; reports NACK |
+
+## Command Format
+
+Each command is one SPI packet (one CS low period). The first byte is the opcode.
+
+| Opcode | Command | Effect |
+|---|---|---|
+| `0x01` | Clear | Clears the framebuffer |
+| `0x02` | Text | Draws a string at a given row and column, at scale 1 to 3 |
+| `0x03` | Blink | Makes selected rows blink |
+| `0x04` | Invert | Inverts the display |
+| `0x05` | Raw | Writes raw bytes to the framebuffer (small images) |
+
+## Simulation
+
+The testbench `src/fpga/sim/tb_top.sv` acts as both the MCU and the OLED. It sends SPI commands, acknowledges I2C transfers, rebuilds the picture that the FPGA sends to the OLED, and checks it against the expected picture. `src/fpga/sim/prim_models.sv` provides simulation models of the iCE40 primitives.
+
+![Start of OLED initialization over I2C. The FPGA sends the OLED address (0x78), a control byte (0x00), then SSD1306 setup commands (0xD5, 0x80, 0xA8, ...). The testbench acknowledges each byte (`ack_drive`) and the NACK LED stays off.](images/tb_top-waves-1210-1419.png){width=100%}
+
+![One full frame refresh. `is_data` stays high while the FPGA streams all 1024 framebuffer bytes (`ptr` reaches 0x400) to the OLED in about 25 ms, after which the frame counter increments.](images/tb_top_waves.png){width=100%}
+
+## Source
+
+<https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/fpga>

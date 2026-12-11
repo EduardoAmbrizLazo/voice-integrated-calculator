@@ -1,3 +1,60 @@
 ---
 title: Results
 ---
+
+## Specifications
+
+All eight specifications were met. Details are on the [Documentation](documentation.qmd) page.
+
+| Spec | Result |
+|---|---|
+| S1 Capture and process sound | Met |
+| S2 Filter on/off button | Met |
+| S3 Enroll the 19-word vocabulary | Met |
+| S4 Identify the spoken word, else ignore it | Met |
+| S5 6-digit calculator | Met (9 digits) |
+| S6 Timer | Met |
+| S7 Clock via RTC | Met |
+| S8 Text and numbers on the OLED | Met |
+
+## Recognition Accuracy
+
+Accuracy was measured on 57 recordings (19 words × 3 takes from one speaker). Each recording was tested against the other 56 using the firmware C code compiled on a host computer (`tests/host/vic_eval.c`).
+
+| Version | Correct | Accuracy |
+|---|---|---|
+| Python prototype (midpoint) | 53 / 57 | 93.0% |
+| Firmware C | 56 / 57 | 98.2% |
+
+The one firmware error was "minus" recognized as "plus." The project goal was 90%.
+
+## Timing and Resources
+
+| Quantity | Value |
+|---|---|
+| Audio sample rate | 62.5 kHz, decimated to 15.625 kHz |
+| Feature frame | 256 samples (16.4 ms), 12 bytes |
+| Delay after end of word | 131 ms (8 quiet frames) plus a few ms for DTW |
+| Templates | 57 (19 words × 3), about 19 KB of flash |
+| OLED refresh | about 25 ms per frame (about 40 frames/s) |
+
+## FPGA Simulation
+
+The FPGA testbench passed: the picture received by the simulated OLED matched the expected picture, and every I2C byte was acknowledged. See [FPGA Design](fpga-design.qmd#simulation) for waveforms.
+
+## Limitations
+
+- The recognizer is speaker-dependent. A new user must re-enroll.
+- Accuracy drops if the room noise during use is very different from the noise during enrollment.
+- The timer is checked every 200 ms, so TIME UP can appear up to 0.2 s late.
+- If the 32.768 kHz crystal fails to start, the RTC falls back to the internal LSI oscillator and the clock drifts by seconds per hour.
+
+## Photos and Video
+
+<video controls width="100%" src="media/demo.mp4"></video>
+
+::: {layout-ncol=2}
+![Front of the device.](images/photo-front.jpeg)
+
+![Back of the device.](images/photo-back.jpeg)
+:::

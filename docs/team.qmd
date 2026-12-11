@@ -1,3 +1,24 @@
 ---
 title: Team
 ---
+
+## Members
+
+**Eduardo Ambriz Lazo**, E155 student. Built the Python proof of concept for the recognizer and worked on the MCU firmware.
+
+**Arthur Cary**, E155 student. Designed the FPGA display controller and worked on the MCU firmware.
+
+**Cheyenne Trujillo**, E155 student. Worked on the MCU firmware for recognition and the calculator, clock and timer, and on the project documentation.
+
+## Acknowledgements
+
+Thank you to the E155 teaching staff for their guidance and for providing the development boards.
+
+## References
+
+- STMicroelectronics, *RM0394 Reference Manual: STM32L41xxx/42xxx/43xxx/44xxx/45xxx/46xxx*.
+- STMicroelectronics, *STM32L432KC Datasheet*.
+- Lattice Semiconductor, *iCE40 UltraPlus Family Data Sheet*.
+- Knowles, *SPH0645LM4H-B Digital MEMS Microphone Datasheet*.
+- Solomon Systech, *SSD1306 Advance Information: 128×64 Dot Matrix OLED/PLED Segment/Common Driver with Controller*.
+- H. Sakoe and S. Chiba, "Dynamic programming algorithm optimization for spoken word recognition," *IEEE Transactions on Acoustics, Speech, and Signal Processing*, vol. 26, no. 1, pp. 43–49, 1978.

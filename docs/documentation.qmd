@@ -35,3 +35,44 @@ The clock runs on the microcontroller's built-in real-time clock, a dedicated ha
 
 ### S8: Show text and numbers on the OLED: Met
 The microcontroller sends short commands such as "write this text here" or "clear the screen", and the FPGA handles all the drawing and keeps the OLED constantly refreshed. This frees the microcontroller to focus on audio and recognition. On power-up the FPGA shows its own "FPGA OK" message, and both simulation and hardware testing confirmed the screen matched exactly what was sent.
+
+## New Hardware
+
+### SPH0645LM4H I2S MEMS microphone
+
+The SPH0645LM4H (Adafruit breakout 3421) is a digital MEMS microphone. It contains its own ADC and sends 18-bit samples in a 32-bit I2S frame, so the MCU does not need an analog front end. The MCU's SAI1 peripheral generates the I2S bit clock (4 MHz) and word select, which sets a 62.5 kHz sample rate, and DMA moves the samples into memory. The SEL pin is tied to ground, so the microphone transmits on the left channel. Samples are left-justified and are shifted right by 14 bits to recover the 18-bit value.
+
+### SSD1306 128×64 OLED
+
+The display is a 0.96 in. 128×64 monochrome OLED module with an SSD1306 controller on an I2C interface. The controller holds 1 KB of display RAM organized as 8 pages of 128 columns, with each byte covering 8 vertical pixels. The FPGA sends an initialization sequence at power-up and then streams its framebuffer to the display RAM in horizontal addressing mode.
+
+## Schematics
+
+![System block diagram.](images/system-schematic.jpeg){width=100%}
+
+![Breadboard schematic. The microphone and OLED run from 3.3 V. The SPI link between the MCU and FPGA uses traces on the E155 development board; D12 carries chip select. The buttons pull PA0 (enroll) and PA1 (filter bypass) to ground.](images/breaboard-schematic.png){width=95%}
+
+## Bill of Materials
+
+| Item | Part number | Qty | Unit price | Total |
+|---|---|---|---|---|
+| I2S MEMS microphone breakout | Adafruit 3421 (SPH0645LM4H) | 1 | $6.95 | $6.95 |
+| 0.96 in. 128×64 I2C OLED | SSD1306 module | 1 | TBD | TBD |
+| Pushbutton | Tactile switch | 2 | TBD | TBD |
+| Nucleo-L432KC (STM32L432KC) | E155 kit | 1 | $0 (provided) | $0 |
+| UPduino v3.1 (iCE40 UP5K) | E155 kit | 1 | $0 (provided) | $0 |
+| 3D-printed enclosure | PLA | 1 | $0 | $0 |
+| **Total** | | | | **TBD** |
+
+## Source Code
+
+All code is on GitHub: <https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw>
+
+| Folder | Contents |
+|---|---|
+| `src/mcu/` | MCU firmware (C) |
+| `src/fpga/` | FPGA design (SystemVerilog); testbench in `src/fpga/sim/` |
+| `src/pins.pdc` | FPGA pin constraints |
+| `src/vic_proj/` | SEGGER Embedded Studio project |
+| `tests/host/` | Host-side C tests (recognition accuracy, calculator, modes) |
+| `src/proofofconcept/` | Python prototype of the recognizer |

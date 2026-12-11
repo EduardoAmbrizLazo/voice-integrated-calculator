@@ -1,3 +1,57 @@
 ---
 title: MCU Design
 ---
+
+## Overview
+
+The STM32L432KC runs at 80 MHz. It captures audio from the microphone, recognizes spoken words, runs the calculator, clock and timer, and sends display commands to the FPGA. All peripherals are configured through their registers. All signal processing uses integer (fixed-point) math.
+
+| Peripheral | Use |
+|---|---|
+| SAI1 + DMA2 | I2S audio from the microphone, 62.5 kHz |
+| SPI | Display commands to the FPGA |
+| RTC (32.768 kHz LSE, LSI fallback) | Clock mode |
+| SysTick (1 ms) | Timer mode, button debounce, screen refresh |
+| Flash (last 32 KB) | Stored word templates |
+| GPIO PA0, PA1 | Enroll button, filter-bypass button |
+| USART | Debug messages |
+
+## Firmware Flow
+
+**Startup:** configure clocks and peripherals → start RTC → show splash screen → initialize front end and word capture → load templates from flash → start microphone.
+
+**Audio interrupt** (every 8.2 ms): the DMA half-buffer (512 samples) is passed through the front end. Every 256 output samples (16.4 ms) produce one feature frame, which is placed in a 32-entry queue.
+
+**Main loop:**
+
+1. Take frames from the queue and pass them to word capture.
+2. When a word ends, either store it (during enrollment) or recognize it and pass the result to the active mode.
+3. Check the enroll button (held 1 s).
+4. Every 200 ms: update the timer, redraw the clock, timer and microphone level bar, and read the filter-bypass button.
+
+## Recognition Pipeline
+
+| Stage | File | Function |
+|---|---|---|
+| Front end | `frontend.c` | 64-tap FIR low-pass (0–6 kHz passband, ≥62 dB stopband from 9.6 kHz), decimate by 4 to 15.625 kHz, DC blocker, 12 band-pass filters (230 Hz–5.2 kHz), log energy per band per frame |
+| Word capture | `wordcap.c` | Starts a word after 3 loud frames and ends it after 8 quiet frames, relative to an adaptive noise floor. Words shorter than 12 frames are ignored; words longer than 0.8 s are rejected |
+| Features | `ceps.c` | Removes each band's mean over the word (loudness independence), then applies a DCT to give 11 values per frame |
+| Matching | `dtw.c` | Dynamic time warping distance between two words, within a ±8-frame band, normalized by path length |
+| Decision | `recog.c` | Picks the nearest of the 57 templates. Rejects the word ("SAY AGAIN") if the distance is above a limit computed from the templates themselves (mean + 2 standard deviations of the within-word distances) |
+| Enrollment | `enroll.c` | Prompts each of the 19 words 3 times and asks again if a take does not match the earlier ones. Saves to flash with a checksum and verifies by reading back |
+
+Holding PA1 skips the FIR filter, so the user can compare recognition with and without anti-aliasing.
+
+## Modes
+
+`modes.c` routes each recognized word to the active mode. "clock" and "timer" switch modes; switching keeps each mode's state.
+
+| Mode | File | Behavior |
+|---|---|---|
+| Calculator | `calc.c` | Digits build a number (up to 9 digits). plus, minus and multiply are evaluated left to right. equals shows the result, which can be used in the next operation. Results beyond ±999,999,999 show ERROR / TOO BIG |
+| Clock | `clock.c` | Four digits set HH:MM on the RTC. Invalid times are refused |
+| Timer | `timer.c` | Digits set MM:SS (up to 99:59). start, stop and clear control the countdown. TIME UP blinks at zero |
+
+## Source
+
+<https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/mcu>
