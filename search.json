@@ -74,7 +74,7 @@
     "href": "documentation.html#bill-of-materials",
     "title": "Documentation",
     "section": "Bill of Materials",
-    "text": "Bill of Materials\n\n\n\n\n\n\n\n\n\n\nItem\nPart number\nQty\nUnit price\nTotal\n\n\n\n\nI2S MEMS microphone breakout\nAdafruit 3421 (SPH0645LM4H)\n1\n$6.95\n$6.95\n\n\n0.96 in. 128×64 I2C OLED\nSSD1306 module\n1\nTBD\nTBD\n\n\nPushbutton\nTactile switch\n2\nTBD\nTBD\n\n\nNucleo-L432KC (STM32L432KC)\nE155 kit\n1\n$0 (provided)\n$0\n\n\nUPduino v3.1 (iCE40 UP5K)\nE155 kit\n1\n$0 (provided)\n$0\n\n\n3D-printed enclosure\nPLA\n1\n$0\n$0\n\n\nTotal\n\n\n\nTBD"
+    "text": "Bill of Materials\n\n\n\n\n\n\n\n\n\n\n\n\nItem\nModel\nSupplier\nQty\nUnit price\nTotal\nNotes\n\n\n\n\nI2S MEMS microphone\nAdafruit 3421 (SPH0645LM4H)\nAdafruit\n3\n$6.95\n$20.85\n3.3 V; I2S output\n\n\n0.96 in. 128×64 OLED\nSSD1306 I2C module (DIYmall)\nAmazon\n1\n$7.99\n$7.99\n3.3 V; I2C\n\n\nPushbutton\nTactile switch\nStockroom\n2\n$0\n$0\nEnroll (PA0), filter bypass (PA1)\n\n\nEnclosure and display housing\n3D print, PLA\nMakerspace\n1\n$0\n$0\nHolds the boards and OLED\n\n\nFPGA and MCU boards\nUPduino v3.1; Nucleo-L432KC\nStockroom\n1 each\n$0\n$0\nE155 development board\n\n\nTotal\n\n\n\n\n$28.84"
   },
   {
     "objectID": "documentation.html#source-code",
