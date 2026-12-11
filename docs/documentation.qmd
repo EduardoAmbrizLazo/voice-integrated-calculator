@@ -54,15 +54,14 @@ The display is a 0.96 in. 128×64 monochrome OLED module with an SSD1306 control
 
 ## Bill of Materials
 
-| Item | Part number | Qty | Unit price | Total |
-|---|---|---|---|---|
-| I2S MEMS microphone breakout | Adafruit 3421 (SPH0645LM4H) | 1 | $6.95 | $6.95 |
-| 0.96 in. 128×64 I2C OLED | SSD1306 module | 1 | TBD | TBD |
-| Pushbutton | Tactile switch | 2 | TBD | TBD |
-| Nucleo-L432KC (STM32L432KC) | E155 kit | 1 | $0 (provided) | $0 |
-| UPduino v3.1 (iCE40 UP5K) | E155 kit | 1 | $0 (provided) | $0 |
-| 3D-printed enclosure | PLA | 1 | $0 | $0 |
-| **Total** | | | | **TBD** |
+| Item | Model | Supplier | Qty | Unit price | Total | Notes |
+|---|---|---|---|---|---|---|
+| I2S MEMS microphone | Adafruit 3421 (SPH0645LM4H) | Adafruit | 1 | $6.95 | $6.95 | 3.3 V; I2S output |
+| 0.96 in. 128×64 OLED | SSD1306 I2C module (DIYmall) | Amazon | 1 | $7.99 | $7.99 | 3.3 V; I2C |
+| Pushbutton | Tactile switch | Stockroom | 2 | $0 | $0 | Enroll (PA0), filter bypass (PA1) |
+| Enclosure and display housing | 3D print, PLA | Makerspace | 1 | $0 | $0 | Holds the boards and OLED |
+| FPGA and MCU boards | UPduino v3.1; Nucleo-L432KC | Stockroom | 1 each | $0 | $0 | E155 development board |
+| **Total** | | | | | **$14.94** | |
 
 ## Source Code
 
