@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -42,10 +42,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,6 +119,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./team.html"> 
 <span class="menu-text">Team</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./midpoint-report.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./final-checkoff.html"> 
+<span class="menu-text">Final Checkoff</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -131,8 +139,19 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#block-diagram" id="toc-block-diagram" class="nav-link" data-scroll-target="#block-diagram">Block Diagram</a></li>
+  <li><a href="#modules" id="toc-modules" class="nav-link" data-scroll-target="#modules">Modules</a></li>
+  <li><a href="#command-format" id="toc-command-format" class="nav-link" data-scroll-target="#command-format">Command Format</a></li>
+  <li><a href="#simulation" id="toc-simulation" class="nav-link" data-scroll-target="#simulation">Simulation</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link" data-scroll-target="#source">Source</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -156,8 +175,131 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>The FPGA (iCE40 UP5K) drives the OLED so that the MCU can spend its time on audio. The MCU sends short commands over SPI, such as “clear the screen” or “write this text at this position and size.” The FPGA renders each command into a 1 KB framebuffer and continuously copies the framebuffer to the SSD1306 OLED over I2C. Drawing and refreshing are independent, so the MCU can change one line without redrawing the screen. At power-up the FPGA displays “FPGA OK” on its own. An LED turns on if the OLED does not acknowledge an I2C transfer.</p>
+</section>
+<section id="block-diagram" class="level2">
+<h2 class="anchored" data-anchor-id="block-diagram">Block Diagram</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/fpga-block-diagram.png" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>FPGA block diagram.</figcaption>
+</figure>
+</div>
+</section>
+<section id="modules" class="level2">
+<h2 class="anchored" data-anchor-id="modules">Modules</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Module</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>top.sv</code></td>
+<td>Top level. 24 MHz internal oscillator (HSOSC), SPRAM framebuffer, boot message, NACK LED</td>
+</tr>
+<tr class="even">
+<td><code>spi_rx.sv</code></td>
+<td>Synchronizes SCK, MOSI and CS to the system clock and outputs one byte at a time; flags the first byte of each packet</td>
+</tr>
+<tr class="odd">
+<td><code>fifo.sv</code></td>
+<td>Buffers received bytes until the renderer is ready</td>
+</tr>
+<tr class="even">
+<td><code>renderer.sv</code></td>
+<td>Decodes commands and writes pixels into the framebuffer</td>
+</tr>
+<tr class="odd">
+<td><code>font_rom.sv</code>, <code>font.mem</code></td>
+<td>5×7 font for ASCII 0x20–0x5F</td>
+</tr>
+<tr class="even">
+<td><code>oled_refresh.sv</code></td>
+<td>Sends the SSD1306 initialization sequence, then copies the framebuffer to the OLED (about 25 ms per frame)</td>
+</tr>
+<tr class="odd">
+<td><code>i2c_tx.sv</code></td>
+<td>I2C controller; reports NACK</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="command-format" class="level2">
+<h2 class="anchored" data-anchor-id="command-format">Command Format</h2>
+<p>Each command is one SPI packet (one CS low period). The first byte is the opcode.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Opcode</th>
+<th>Command</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>0x01</code></td>
+<td>Clear</td>
+<td>Clears the framebuffer</td>
+</tr>
+<tr class="even">
+<td><code>0x02</code></td>
+<td>Text</td>
+<td>Draws a string at a given row and column, at scale 1 to 3</td>
+</tr>
+<tr class="odd">
+<td><code>0x03</code></td>
+<td>Blink</td>
+<td>Makes selected rows blink</td>
+</tr>
+<tr class="even">
+<td><code>0x04</code></td>
+<td>Invert</td>
+<td>Inverts the display</td>
+</tr>
+<tr class="odd">
+<td><code>0x05</code></td>
+<td>Raw</td>
+<td>Writes raw bytes to the framebuffer (small images)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="simulation" class="level2">
+<h2 class="anchored" data-anchor-id="simulation">Simulation</h2>
+<p>The testbench <code>src/fpga/sim/tb_top.sv</code> acts as both the MCU and the OLED. It sends SPI commands, acknowledges I2C transfers, rebuilds the picture that the FPGA sends to the OLED, and checks it against the expected picture. <code>src/fpga/sim/prim_models.sv</code> provides simulation models of the iCE40 primitives.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tb_top-waves-1210-1419.png" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>Start of OLED initialization over I2C. The FPGA sends the OLED address (0x78), a control byte (0x00), then SSD1306 setup commands (0xD5, 0x80, 0xA8, …). The testbench acknowledges each byte (<code>ack_drive</code>) and the NACK LED stays off.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/tb_top_waves.png" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>One full frame refresh. <code>is_data</code> stays high while the FPGA streams all 1024 framebuffer bytes (<code>ptr</code> reaches 0x400) to the OLED in about 25 ms, after which the frame counter increments.</figcaption>
+</figure>
+</div>
+</section>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p><a href="https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/fpga" class="uri">https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/fpga</a></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -233,7 +375,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/EduardoAmbrizLazo\.github\.io\/voice-integrated-calculator\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

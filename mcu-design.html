@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -42,10 +42,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,6 +119,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./team.html"> 
 <span class="menu-text">Team</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./midpoint-report.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./final-checkoff.html"> 
+<span class="menu-text">Final Checkoff</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -131,8 +139,18 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#overview" id="toc-overview" class="nav-link active" data-scroll-target="#overview">Overview</a></li>
+  <li><a href="#firmware-flow" id="toc-firmware-flow" class="nav-link" data-scroll-target="#firmware-flow">Firmware Flow</a></li>
+  <li><a href="#recognition-pipeline" id="toc-recognition-pipeline" class="nav-link" data-scroll-target="#recognition-pipeline">Recognition Pipeline</a></li>
+  <li><a href="#modes" id="toc-modes" class="nav-link" data-scroll-target="#modes">Modes</a></li>
+  <li><a href="#source" id="toc-source" class="nav-link" data-scroll-target="#source">Source</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -156,8 +174,151 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="overview" class="level2">
+<h2 class="anchored" data-anchor-id="overview">Overview</h2>
+<p>The STM32L432KC runs at 80 MHz. It captures audio from the microphone, recognizes spoken words, runs the calculator, clock and timer, and sends display commands to the FPGA. All peripherals are configured through their registers. All signal processing uses integer (fixed-point) math.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Peripheral</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAI1 + DMA2</td>
+<td>I2S audio from the microphone, 62.5 kHz</td>
+</tr>
+<tr class="even">
+<td>SPI</td>
+<td>Display commands to the FPGA</td>
+</tr>
+<tr class="odd">
+<td>RTC (32.768 kHz LSE, LSI fallback)</td>
+<td>Clock mode</td>
+</tr>
+<tr class="even">
+<td>SysTick (1 ms)</td>
+<td>Timer mode, button debounce, screen refresh</td>
+</tr>
+<tr class="odd">
+<td>Flash (last 32 KB)</td>
+<td>Stored word templates</td>
+</tr>
+<tr class="even">
+<td>GPIO PA0, PA1</td>
+<td>Enroll button, filter-bypass button</td>
+</tr>
+<tr class="odd">
+<td>USART</td>
+<td>Debug messages</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="firmware-flow" class="level2">
+<h2 class="anchored" data-anchor-id="firmware-flow">Firmware Flow</h2>
+<p><strong>Startup:</strong> configure clocks and peripherals → start RTC → show splash screen → initialize front end and word capture → load templates from flash → start microphone.</p>
+<p><strong>Audio interrupt</strong> (every 8.2 ms): the DMA half-buffer (512 samples) is passed through the front end. Every 256 output samples (16.4 ms) produce one feature frame, which is placed in a 32-entry queue.</p>
+<p><strong>Main loop:</strong></p>
+<ol type="1">
+<li>Take frames from the queue and pass them to word capture.</li>
+<li>When a word ends, either store it (during enrollment) or recognize it and pass the result to the active mode.</li>
+<li>Check the enroll button (held 1 s).</li>
+<li>Every 200 ms: update the timer, redraw the clock, timer and microphone level bar, and read the filter-bypass button.</li>
+</ol>
+</section>
+<section id="recognition-pipeline" class="level2">
+<h2 class="anchored" data-anchor-id="recognition-pipeline">Recognition Pipeline</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Stage</th>
+<th>File</th>
+<th>Function</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Front end</td>
+<td><code>frontend.c</code></td>
+<td>64-tap FIR low-pass (0–6 kHz passband, ≥62 dB stopband from 9.6 kHz), decimate by 4 to 15.625 kHz, DC blocker, 12 band-pass filters (230 Hz–5.2 kHz), log energy per band per frame</td>
+</tr>
+<tr class="even">
+<td>Word capture</td>
+<td><code>wordcap.c</code></td>
+<td>Starts a word after 3 loud frames and ends it after 8 quiet frames, relative to an adaptive noise floor. Words shorter than 12 frames are ignored; words longer than 0.8 s are rejected</td>
+</tr>
+<tr class="odd">
+<td>Features</td>
+<td><code>ceps.c</code></td>
+<td>Removes each band’s mean over the word (loudness independence), then applies a DCT to give 11 values per frame</td>
+</tr>
+<tr class="even">
+<td>Matching</td>
+<td><code>dtw.c</code></td>
+<td>Dynamic time warping distance between two words, within a ±8-frame band, normalized by path length</td>
+</tr>
+<tr class="odd">
+<td>Decision</td>
+<td><code>recog.c</code></td>
+<td>Picks the nearest of the 57 templates. Rejects the word (“SAY AGAIN”) if the distance is above a limit computed from the templates themselves (mean + 2 standard deviations of the within-word distances)</td>
+</tr>
+<tr class="even">
+<td>Enrollment</td>
+<td><code>enroll.c</code></td>
+<td>Prompts each of the 19 words 3 times and asks again if a take does not match the earlier ones. Saves to flash with a checksum and verifies by reading back</td>
+</tr>
+</tbody>
+</table>
+<p>Holding PA1 skips the FIR filter, so the user can compare recognition with and without anti-aliasing.</p>
+</section>
+<section id="modes" class="level2">
+<h2 class="anchored" data-anchor-id="modes">Modes</h2>
+<p><code>modes.c</code> routes each recognized word to the active mode. “clock” and “timer” switch modes; switching keeps each mode’s state.</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mode</th>
+<th>File</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Calculator</td>
+<td><code>calc.c</code></td>
+<td>Digits build a number (up to 9 digits). plus, minus and multiply are evaluated left to right. equals shows the result, which can be used in the next operation. Results beyond ±999,999,999 show ERROR / TOO BIG</td>
+</tr>
+<tr class="even">
+<td>Clock</td>
+<td><code>clock.c</code></td>
+<td>Four digits set HH:MM on the RTC. Invalid times are refused</td>
+</tr>
+<tr class="odd">
+<td>Timer</td>
+<td><code>timer.c</code></td>
+<td>Digits set MM:SS (up to 99:59). start, stop and clear control the countdown. TIME UP blinks at zero</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="source" class="level2">
+<h2 class="anchored" data-anchor-id="source">Source</h2>
+<p><a href="https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/mcu" class="uri">https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/mcu</a></p>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -233,7 +394,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/EduardoAmbrizLazo\.github\.io\/voice-integrated-calculator\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

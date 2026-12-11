@@ -2,12 +2,13 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
+<meta name="author" content="Eduardo Ambriz Lazo, Arthur Cary, Cheyenne Trujillo">
 
-<title>E155 Final Project Portfolio Website – Voice-Integrated Calculator</title>
+<title>Voice-Integrated Calculator</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -42,10 +43,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,6 +120,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./team.html"> 
 <span class="menu-text">Team</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./midpoint-report.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./final-checkoff.html"> 
+<span class="menu-text">Final Checkoff</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -136,8 +145,11 @@ ul.task-list li input[type="checkbox"] {
     <h2 id="toc-title">On this page</h2>
    
   <ul>
-  <li><a href="#portfolio-contents" id="toc-portfolio-contents" class="nav-link active" data-scroll-target="#portfolio-contents">Portfolio Contents</a></li>
-  <li><a href="#notes" id="toc-notes" class="nav-link" data-scroll-target="#notes">Notes</a></li>
+  <li><a href="#abstract" id="toc-abstract" class="nav-link active" data-scroll-target="#abstract">Abstract</a></li>
+  <li><a href="#demo-video" id="toc-demo-video" class="nav-link" data-scroll-target="#demo-video">Demo Video</a></li>
+  <li><a href="#photos" id="toc-photos" class="nav-link" data-scroll-target="#photos">Photos</a></li>
+  <li><a href="#system-block-diagram" id="toc-system-block-diagram" class="nav-link" data-scroll-target="#system-block-diagram">System Block Diagram</a></li>
+  <li><a href="#contents" id="toc-contents" class="nav-link" data-scroll-target="#contents">Contents</a></li>
   </ul>
 </nav>
     </div>
@@ -146,13 +158,20 @@ ul.task-list li input[type="checkbox"] {
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">E155 Final Project Portfolio Website</h1>
+<h1 class="title">Voice-Integrated Calculator</h1>
+<p class="subtitle lead">E155 Final Project, Fall 2026</p>
 </div>
 
 
 
 <div class="quarto-title-meta">
 
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Eduardo Ambriz Lazo, Arthur Cary, Cheyenne Trujillo </p>
+          </div>
+  </div>
     
   
     
@@ -163,55 +182,80 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
-<p>This repository contains a suggested structure for the final report.</p>
-<section id="portfolio-contents" class="level2">
-<h2 class="anchored" data-anchor-id="portfolio-contents">Portfolio Contents</h2>
-<p>Your portfolio website should include the following items:</p>
-<ol type="1">
-<li>An overview/home page
-<ul class="task-list">
-<li><label><input type="checkbox">A 200-word abstract that summarizes what your project does</label></li>
-<li><label><input type="checkbox">A short video which demonstrates your project in operation</label></li>
-<li><label><input type="checkbox">A block diagram of your system</label></li>
-<li><label><input type="checkbox">A table of contents (e.g., links to other resources on the portfolio website)</label></li>
-</ul></li>
-<li>A main documentation page
-<ul class="task-list">
-<li><label><input type="checkbox">A description of the new hardware used by your project</label></li>
-<li><label><input type="checkbox">Schematics for your system</label></li>
-<li><label><input type="checkbox">A link to the Github repository containing the source code for your project</label></li>
-<li><label><input type="checkbox">A complete bill of materials with item name, part number, quantity, unit price, and total price.</label></li>
-</ul></li>
-<li>An FPGA design page
-<ul class="task-list">
-<li><label><input type="checkbox">A brief summary of the FPGA design</label></li>
-<li><label><input type="checkbox">A block diagram of the HDL you wrote</label></li>
-<li><label><input type="checkbox">Any accompanying documentation necessary to describe its operation (e.g., state transition diagrams). You do not need to cover nitty gritty details like state transition or output logic tables.</label></li>
-</ul></li>
-<li>An MCU design page
-<ul class="task-list">
-<li><label><input type="checkbox">A brief summary of what the MCU does</label></li>
-<li><label><input type="checkbox">Any diagrams needed to explain the flow of the MCU code</label></li>
-</ul></li>
-<li>Results
-<ul class="task-list">
-<li><label><input type="checkbox">A discussion of the overall performance of the final system</label></li>
-<li><label><input type="checkbox">Any relevant simulation results or oscilloscope traces</label></li>
-<li><label><input type="checkbox">Videos or photos of the final project or any intermediate build steps.</label></li>
-</ul></li>
-<li>Team
-<ul class="task-list">
-<li><label><input type="checkbox">A list of the team members with a one sentence bio and links to any relevant personal websites or social media presence. As a bonus, add photos here.</label></li>
-</ul></li>
-</ol>
+<section id="abstract" class="level2">
+<h2 class="anchored" data-anchor-id="abstract">Abstract</h2>
+<p>The Voice-Integrated Calculator (VIC) is a calculator, clock and countdown timer controlled entirely by spoken words. The user enrolls a 19-word vocabulary (the digits zero to nine, plus, minus, multiply, equals, clear, clock, timer, start and stop) by saying each word three times. The templates are stored in flash, so enrollment only has to be done once. During use, an I2S MEMS microphone streams audio to an STM32L432KC microcontroller. The MCU filters and decimates the audio, computes per-frame band energies, detects where each word starts and ends, and matches the word against the stored templates using dynamic time warping (DTW). Words that are not close enough to any template are rejected. The recognized word drives a 9-digit calculator, a clock that runs on the MCU’s real-time clock, or a countdown timer. The MCU sends short text commands over SPI to an iCE40 UP5K FPGA, which renders the text into an on-chip framebuffer and refreshes a 128×64 SSD1306 OLED over I2C. All eight project specifications were met. In leave-one-out testing on 57 recordings, the firmware recognizer chose the correct word 98.2% of the time.</p>
 </section>
-<section id="notes" class="level2">
-<h2 class="anchored" data-anchor-id="notes">Notes</h2>
-<ul>
-<li>Do not upload video files into your Git repo! They are too big. Instead, upload to external video hosting sites (e.g., YouTube or Vimeo) and embed the HTML. You can directly paste the embed HTML code into your Quarto markdown.</li>
-<li>Think of your front page like a pitch. You’re looking to give the reader a quick summary of what your project is and invite them to check it out in more detail.</li>
-<li>Host the portfolio website using Github pages. The most seamless way is to keep all the Quarto source docs inside a <code>docs</code> folder of your project Github repository and run <code>quarto publish</code> from there to render to Github pages. As a reminder, instructions on how to render can be found <a href="https://quarto.org/docs/publishing/github-pages.html#publish-command">here</a>.</li>
-</ul>
+<section id="demo-video" class="level2">
+<h2 class="anchored" data-anchor-id="demo-video">Demo Video</h2>
+<video controls="" width="100%" src="media/demo.mp4">
+</video>
+</section>
+<section id="photos" class="level2">
+<h2 class="anchored" data-anchor-id="photos">Photos</h2>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/photo-front.jpeg" class="img-fluid figure-img"></p>
+<figcaption>Front of the device showing the startup screen.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/photo-back.jpeg" class="img-fluid figure-img"></p>
+<figcaption>Back of the device showing the two buttons and the USB cable.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</section>
+<section id="system-block-diagram" class="level2">
+<h2 class="anchored" data-anchor-id="system-block-diagram">System Block Diagram</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/system-schematic.jpeg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>System block diagram.</figcaption>
+</figure>
+</div>
+</section>
+<section id="contents" class="level2">
+<h2 class="anchored" data-anchor-id="contents">Contents</h2>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Page</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="./documentation.html">Documentation</a></td>
+<td>Specifications, new hardware, schematics, bill of materials, source code</td>
+</tr>
+<tr class="even">
+<td><a href="./fpga-design.html">FPGA Design</a></td>
+<td>FPGA overview, block diagram, modules, simulation</td>
+</tr>
+<tr class="odd">
+<td><a href="./mcu-design.html">MCU Design</a></td>
+<td>MCU overview, firmware flow, recognition pipeline, modes</td>
+</tr>
+<tr class="even">
+<td><a href="./results.html">Results</a></td>
+<td>Spec results, recognition accuracy, limitations</td>
+</tr>
+<tr class="odd">
+<td><a href="./team.html">Team</a></td>
+<td>Team bios, acknowledgements, references</td>
+</tr>
+</tbody>
+</table>
+<p>Source code: <a href="https://github.com/EduardoAmbrizLazo/voice-integrated-calculator" class="uri">https://github.com/EduardoAmbrizLazo/voice-integrated-calculator</a></p>
 
 
 </section>
@@ -290,7 +334,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/EduardoAmbrizLazo\.github\.io\/voice-integrated-calculator\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

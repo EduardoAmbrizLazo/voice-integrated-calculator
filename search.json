@@ -2,22 +2,414 @@
   {
     "objectID": "index.html",
     "href": "index.html",
-    "title": "E155 Final Project Portfolio Website",
+    "title": "Voice-Integrated Calculator",
     "section": "",
-    "text": "This repository contains a suggested structure for the final report."
+    "text": "The Voice-Integrated Calculator (VIC) is a calculator, clock and countdown timer controlled entirely by spoken words. The user enrolls a 19-word vocabulary (the digits zero to nine, plus, minus, multiply, equals, clear, clock, timer, start and stop) by saying each word three times. The templates are stored in flash, so enrollment only has to be done once. During use, an I2S MEMS microphone streams audio to an STM32L432KC microcontroller. The MCU filters and decimates the audio, computes per-frame band energies, detects where each word starts and ends, and matches the word against the stored templates using dynamic time warping (DTW). Words that are not close enough to any template are rejected. The recognized word drives a 9-digit calculator, a clock that runs on the MCU’s real-time clock, or a countdown timer. The MCU sends short text commands over SPI to an iCE40 UP5K FPGA, which renders the text into an on-chip framebuffer and refreshes a 128×64 SSD1306 OLED over I2C. All eight project specifications were met. In leave-one-out testing on 57 recordings, the firmware recognizer chose the correct word 98.2% of the time."
   },
   {
-    "objectID": "index.html#portfolio-contents",
-    "href": "index.html#portfolio-contents",
-    "title": "E155 Final Project Portfolio Website",
-    "section": "Portfolio Contents",
-    "text": "Portfolio Contents\nYour portfolio website should include the following items:\n\nAn overview/home page\n\nA 200-word abstract that summarizes what your project does\nA short video which demonstrates your project in operation\nA block diagram of your system\nA table of contents (e.g., links to other resources on the portfolio website)\n\nA main documentation page\n\nA description of the new hardware used by your project\nSchematics for your system\nA link to the Github repository containing the source code for your project\nA complete bill of materials with item name, part number, quantity, unit price, and total price.\n\nAn FPGA design page\n\nA brief summary of the FPGA design\nA block diagram of the HDL you wrote\nAny accompanying documentation necessary to describe its operation (e.g., state transition diagrams). You do not need to cover nitty gritty details like state transition or output logic tables.\n\nAn MCU design page\n\nA brief summary of what the MCU does\nAny diagrams needed to explain the flow of the MCU code\n\nResults\n\nA discussion of the overall performance of the final system\nAny relevant simulation results or oscilloscope traces\nVideos or photos of the final project or any intermediate build steps.\n\nTeam\n\nA list of the team members with a one sentence bio and links to any relevant personal websites or social media presence. As a bonus, add photos here."
+    "objectID": "index.html#abstract",
+    "href": "index.html#abstract",
+    "title": "Voice-Integrated Calculator",
+    "section": "",
+    "text": "The Voice-Integrated Calculator (VIC) is a calculator, clock and countdown timer controlled entirely by spoken words. The user enrolls a 19-word vocabulary (the digits zero to nine, plus, minus, multiply, equals, clear, clock, timer, start and stop) by saying each word three times. The templates are stored in flash, so enrollment only has to be done once. During use, an I2S MEMS microphone streams audio to an STM32L432KC microcontroller. The MCU filters and decimates the audio, computes per-frame band energies, detects where each word starts and ends, and matches the word against the stored templates using dynamic time warping (DTW). Words that are not close enough to any template are rejected. The recognized word drives a 9-digit calculator, a clock that runs on the MCU’s real-time clock, or a countdown timer. The MCU sends short text commands over SPI to an iCE40 UP5K FPGA, which renders the text into an on-chip framebuffer and refreshes a 128×64 SSD1306 OLED over I2C. All eight project specifications were met. In leave-one-out testing on 57 recordings, the firmware recognizer chose the correct word 98.2% of the time."
   },
   {
-    "objectID": "index.html#notes",
-    "href": "index.html#notes",
-    "title": "E155 Final Project Portfolio Website",
-    "section": "Notes",
-    "text": "Notes\n\nDo not upload video files into your Git repo! They are too big. Instead, upload to external video hosting sites (e.g., YouTube or Vimeo) and embed the HTML. You can directly paste the embed HTML code into your Quarto markdown.\nThink of your front page like a pitch. You’re looking to give the reader a quick summary of what your project is and invite them to check it out in more detail.\nHost the portfolio website using Github pages. The most seamless way is to keep all the Quarto source docs inside a docs folder of your project Github repository and run quarto publish from there to render to Github pages. As a reminder, instructions on how to render can be found here."
+    "objectID": "index.html#demo-video",
+    "href": "index.html#demo-video",
+    "title": "Voice-Integrated Calculator",
+    "section": "Demo Video",
+    "text": "Demo Video"
+  },
+  {
+    "objectID": "index.html#photos",
+    "href": "index.html#photos",
+    "title": "Voice-Integrated Calculator",
+    "section": "Photos",
+    "text": "Photos\n\n\n\n\n\n\nFront of the device showing the startup screen.\n\n\n\n\n\n\n\nBack of the device showing the two buttons and the USB cable."
+  },
+  {
+    "objectID": "index.html#system-block-diagram",
+    "href": "index.html#system-block-diagram",
+    "title": "Voice-Integrated Calculator",
+    "section": "System Block Diagram",
+    "text": "System Block Diagram\n\n\n\nSystem block diagram."
+  },
+  {
+    "objectID": "index.html#contents",
+    "href": "index.html#contents",
+    "title": "Voice-Integrated Calculator",
+    "section": "Contents",
+    "text": "Contents\n\n\n\nPage\nContents\n\n\n\n\nDocumentation\nSpecifications, new hardware, schematics, bill of materials, source code\n\n\nFPGA Design\nFPGA overview, block diagram, modules, simulation\n\n\nMCU Design\nMCU overview, firmware flow, recognition pipeline, modes\n\n\nResults\nSpec results, recognition accuracy, limitations\n\n\nTeam\nTeam bios, acknowledgements, references\n\n\n\nSource code: https://github.com/EduardoAmbrizLazo/voice-integrated-calculator"
+  },
+  {
+    "objectID": "documentation.html",
+    "href": "documentation.html",
+    "title": "Documentation",
+    "section": "",
+    "text": "S1: Capture sound from the mic and process it\nS2: Let the user switch filtering off\nS3: Let the user enroll the 19-word vocabulary\nS4: Identify the spoken word, else ignore it\nS5: Work as a 6-digit calculator\nS6: Work as a timer\nS7: Work as a clock via the RTC\nS8: Show text and numbers on the OLED\n\n\n\nThe microphone streams audio into the microcontroller continuously in the background, so the processor is free to do other work while sound arrives. We clean up the signal by removing its constant offset and filtering out unneeded high frequencies, then summarize each short slice of audio as its loudness across a set of pitch bands, much like how the ear hears. A word detector compares that loudness against the room’s background noise to find where each word starts and ends.\n\n\n\nA dedicated push button turns the anti-alias filter off for as long as it is held down. This lets the user directly compare how the system hears and recognizes speech with and without filtering in the same session. Each change is also reported over the serial port, which confirms the button is working.\n\n\n\nHolding the enrollment button starts a guided session in which the screen prompts the user to say each word several times. Each new recording is checked against the user’s earlier ones, and a take that sounds noticeably off is asked for again so a cough or stumble doesn’t spoil a word. When enrollment finishes, the recordings are saved in the microcontroller’s flash memory and loaded again at every power-up, so enrollment is only needed once. Because the templates come from the current user’s own voice, anyone can re-enroll and the device adapts to them.\n\n\n\nEach spoken word is compared with every enrolled recording using dynamic time warping, which lines the recordings up in time so a match still works when the user speaks faster or slower than during enrollment. The closest match is accepted only if it is close enough. Anything too far from every enrolled word is shown as “SAY AGAIN” and ignored, so background chatter and unknown words don’t trigger actions.\n\n\n\nRecognized words drive the calculator directly: number words build values digit by digit (up to nine digits, more than the six we planned), and “plus”, “minus”, “multiply”, “equals” and “clear” perform the matching operations. Results can chain into the next operation, and negative results and overflow are handled cleanly. The current entry and the result are shown on the display as the user speaks.\n\n\n\nSaying “timer” switches the device into timer mode. The user says the time as digits and then “start” to count down; “stop” pauses, “start” resumes and “clear” resets, all hands-free. The countdown is timed by a 1 ms hardware timer interrupt, so it keeps counting while audio processing runs. The time left is shown on the display, and the screen blinks “TIME UP” at zero.\n\n\n\nThe clock runs on the microcontroller’s built-in real-time clock, a dedicated hardware timer that keeps counting independently of the main program. The user sets it by voice after saying “clock”, hours first (“one zero three zero” sets 10:30), and impossible times are refused; until then it shows 00:00:00. Because it is separate hardware, heavy audio processing never causes the displayed time to drift or stall.\n\n\n\nThe microcontroller sends short commands such as “write this text here” or “clear the screen”, and the FPGA handles all the drawing and keeps the OLED constantly refreshed. This frees the microcontroller to focus on audio and recognition. On power-up the FPGA shows its own “FPGA OK” message, and both simulation and hardware testing confirmed the screen matched exactly what was sent."
+  },
+  {
+    "objectID": "documentation.html#specifications",
+    "href": "documentation.html#specifications",
+    "title": "Documentation",
+    "section": "",
+    "text": "S1: Capture sound from the mic and process it\nS2: Let the user switch filtering off\nS3: Let the user enroll the 19-word vocabulary\nS4: Identify the spoken word, else ignore it\nS5: Work as a 6-digit calculator\nS6: Work as a timer\nS7: Work as a clock via the RTC\nS8: Show text and numbers on the OLED\n\n\n\nThe microphone streams audio into the microcontroller continuously in the background, so the processor is free to do other work while sound arrives. We clean up the signal by removing its constant offset and filtering out unneeded high frequencies, then summarize each short slice of audio as its loudness across a set of pitch bands, much like how the ear hears. A word detector compares that loudness against the room’s background noise to find where each word starts and ends.\n\n\n\nA dedicated push button turns the anti-alias filter off for as long as it is held down. This lets the user directly compare how the system hears and recognizes speech with and without filtering in the same session. Each change is also reported over the serial port, which confirms the button is working.\n\n\n\nHolding the enrollment button starts a guided session in which the screen prompts the user to say each word several times. Each new recording is checked against the user’s earlier ones, and a take that sounds noticeably off is asked for again so a cough or stumble doesn’t spoil a word. When enrollment finishes, the recordings are saved in the microcontroller’s flash memory and loaded again at every power-up, so enrollment is only needed once. Because the templates come from the current user’s own voice, anyone can re-enroll and the device adapts to them.\n\n\n\nEach spoken word is compared with every enrolled recording using dynamic time warping, which lines the recordings up in time so a match still works when the user speaks faster or slower than during enrollment. The closest match is accepted only if it is close enough. Anything too far from every enrolled word is shown as “SAY AGAIN” and ignored, so background chatter and unknown words don’t trigger actions.\n\n\n\nRecognized words drive the calculator directly: number words build values digit by digit (up to nine digits, more than the six we planned), and “plus”, “minus”, “multiply”, “equals” and “clear” perform the matching operations. Results can chain into the next operation, and negative results and overflow are handled cleanly. The current entry and the result are shown on the display as the user speaks.\n\n\n\nSaying “timer” switches the device into timer mode. The user says the time as digits and then “start” to count down; “stop” pauses, “start” resumes and “clear” resets, all hands-free. The countdown is timed by a 1 ms hardware timer interrupt, so it keeps counting while audio processing runs. The time left is shown on the display, and the screen blinks “TIME UP” at zero.\n\n\n\nThe clock runs on the microcontroller’s built-in real-time clock, a dedicated hardware timer that keeps counting independently of the main program. The user sets it by voice after saying “clock”, hours first (“one zero three zero” sets 10:30), and impossible times are refused; until then it shows 00:00:00. Because it is separate hardware, heavy audio processing never causes the displayed time to drift or stall.\n\n\n\nThe microcontroller sends short commands such as “write this text here” or “clear the screen”, and the FPGA handles all the drawing and keeps the OLED constantly refreshed. This frees the microcontroller to focus on audio and recognition. On power-up the FPGA shows its own “FPGA OK” message, and both simulation and hardware testing confirmed the screen matched exactly what was sent."
+  },
+  {
+    "objectID": "documentation.html#new-hardware",
+    "href": "documentation.html#new-hardware",
+    "title": "Documentation",
+    "section": "New Hardware",
+    "text": "New Hardware\n\nSPH0645LM4H I2S MEMS microphone\nThe SPH0645LM4H (Adafruit breakout 3421) is a digital MEMS microphone. It contains its own ADC and sends 18-bit samples in a 32-bit I2S frame, so the MCU does not need an analog front end. The MCU’s SAI1 peripheral generates the I2S bit clock (4 MHz) and word select, which sets a 62.5 kHz sample rate, and DMA moves the samples into memory. The SEL pin is tied to ground, so the microphone transmits on the left channel. Samples are left-justified and are shifted right by 14 bits to recover the 18-bit value.\n\n\nSSD1306 128×64 OLED\nThe display is a 0.96 in. 128×64 monochrome OLED module with an SSD1306 controller on an I2C interface. The controller holds 1 KB of display RAM organized as 8 pages of 128 columns, with each byte covering 8 vertical pixels. The FPGA sends an initialization sequence at power-up and then streams its framebuffer to the display RAM in horizontal addressing mode."
+  },
+  {
+    "objectID": "documentation.html#schematics",
+    "href": "documentation.html#schematics",
+    "title": "Documentation",
+    "section": "Schematics",
+    "text": "Schematics\n\n\n\nSystem block diagram.\n\n\n\n\n\nBreadboard schematic. The microphone and OLED run from 3.3 V. The SPI link between the MCU and FPGA uses traces on the E155 development board; D12 carries chip select. The buttons pull PA0 (enroll) and PA1 (filter bypass) to ground."
+  },
+  {
+    "objectID": "documentation.html#bill-of-materials",
+    "href": "documentation.html#bill-of-materials",
+    "title": "Documentation",
+    "section": "Bill of Materials",
+    "text": "Bill of Materials\n\n\n\n\n\n\n\n\n\n\nItem\nPart number\nQty\nUnit price\nTotal\n\n\n\n\nI2S MEMS microphone breakout\nAdafruit 3421 (SPH0645LM4H)\n1\n$6.95\n$6.95\n\n\n0.96 in. 128×64 I2C OLED\nSSD1306 module\n1\nTBD\nTBD\n\n\nPushbutton\nTactile switch\n2\nTBD\nTBD\n\n\nNucleo-L432KC (STM32L432KC)\nE155 kit\n1\n$0 (provided)\n$0\n\n\nUPduino v3.1 (iCE40 UP5K)\nE155 kit\n1\n$0 (provided)\n$0\n\n\n3D-printed enclosure\nPLA\n1\n$0\n$0\n\n\nTotal\n\n\n\nTBD"
+  },
+  {
+    "objectID": "documentation.html#source-code",
+    "href": "documentation.html#source-code",
+    "title": "Documentation",
+    "section": "Source Code",
+    "text": "Source Code\nAll code is on GitHub: https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw\n\n\n\n\n\n\n\nFolder\nContents\n\n\n\n\nsrc/mcu/\nMCU firmware (C)\n\n\nsrc/fpga/\nFPGA design (SystemVerilog); testbench in src/fpga/sim/\n\n\nsrc/pins.pdc\nFPGA pin constraints\n\n\nsrc/vic_proj/\nSEGGER Embedded Studio project\n\n\ntests/host/\nHost-side C tests (recognition accuracy, calculator, modes)\n\n\nsrc/proofofconcept/\nPython prototype of the recognizer"
+  },
+  {
+    "objectID": "team.html",
+    "href": "team.html",
+    "title": "Team",
+    "section": "",
+    "text": "Eduardo Ambriz Lazo, E155 student. Built the Python proof of concept for the recognizer and worked on the MCU firmware.\nArthur Cary, E155 student. Designed the FPGA display controller and worked on the MCU firmware.\nCheyenne Trujillo, E155 student. Worked on the MCU firmware for recognition and the calculator, clock and timer, and on the project documentation."
+  },
+  {
+    "objectID": "team.html#members",
+    "href": "team.html#members",
+    "title": "Team",
+    "section": "",
+    "text": "Eduardo Ambriz Lazo, E155 student. Built the Python proof of concept for the recognizer and worked on the MCU firmware.\nArthur Cary, E155 student. Designed the FPGA display controller and worked on the MCU firmware.\nCheyenne Trujillo, E155 student. Worked on the MCU firmware for recognition and the calculator, clock and timer, and on the project documentation."
+  },
+  {
+    "objectID": "team.html#acknowledgements",
+    "href": "team.html#acknowledgements",
+    "title": "Team",
+    "section": "Acknowledgements",
+    "text": "Acknowledgements\nThank you to the E155 teaching staff for their guidance and for providing the development boards."
+  },
+  {
+    "objectID": "team.html#references",
+    "href": "team.html#references",
+    "title": "Team",
+    "section": "References",
+    "text": "References\n\nSTMicroelectronics, RM0394 Reference Manual: STM32L41xxx/42xxx/43xxx/44xxx/45xxx/46xxx.\nSTMicroelectronics, STM32L432KC Datasheet.\nLattice Semiconductor, iCE40 UltraPlus Family Data Sheet.\nKnowles, SPH0645LM4H-B Digital MEMS Microphone Datasheet.\nSolomon Systech, SSD1306 Advance Information: 128×64 Dot Matrix OLED/PLED Segment/Common Driver with Controller.\nH. Sakoe and S. Chiba, “Dynamic programming algorithm optimization for spoken word recognition,” IEEE Transactions on Acoustics, Speech, and Signal Processing, vol. 26, no. 1, pp. 43–49, 1978."
+  },
+  {
+    "objectID": "final-checkoff.html",
+    "href": "final-checkoff.html",
+    "title": "Final Checkoff",
+    "section": "",
+    "text": "Firmware: src/vic_proj/vic.emProject (branch dtw). Main file: src/mcu/midpointmain.c. Spec write-ups: Documentation."
+  },
+  {
+    "objectID": "final-checkoff.html#checklist",
+    "href": "final-checkoff.html#checklist",
+    "title": "Final Checkoff",
+    "section": "Checklist",
+    "text": "Checklist\n\n\n\nItem\nLocation\nDone\n\n\n\n\nWorking system\nFlashed from dtw; templates in flash\n[ ]\n\n\nSpec tracking doc\nDocumentation\n[ ]\n\n\nSchematics\ndocs/images/system-schematic.jpeg, breaboard-schematic.png, fpga-block-diagram.png\n[ ]\n\n\nC code\nC files\n[ ]\n\n\nVerilog\nVerilog files\n[ ]\n\n\nWiring tidy\n—\n[ ]"
+  },
+  {
+    "objectID": "final-checkoff.html#rubric",
+    "href": "final-checkoff.html#rubric",
+    "title": "Final Checkoff",
+    "section": "Rubric",
+    "text": "Rubric\n\n\n\nCategory\nPts\nEvidence\n\n\n\n\nSpecs\n12\n8/8 met\n\n\nReliability\n6\nNo restarts needed; flash save with checksum; bad input rejected\n\n\nSpec doc\n3\nDocumentation\n\n\nVerilog\n3\n7 modules; testbench src/fpga/sim/tb_top.sv\n\n\nC\n3\n12 modules (.c/.h pairs); integer math; host tests in tests/host\n\n\nPolish\n3\nBuild, website"
+  },
+  {
+    "objectID": "final-checkoff.html#specs",
+    "href": "final-checkoff.html#specs",
+    "title": "Final Checkoff",
+    "section": "Specs",
+    "text": "Specs\n\n\n\nSpec\nStatus\nDemo\n\n\n\n\nS1 Capture and process sound\nMet\n1\n\n\nS2 Filter off switch\nMet\n6\n\n\nS3 Enroll 19 words\nMet\n7\n\n\nS4 Identify or ignore word\nMet\n2, 8\n\n\nS5 6-digit calculator\nMet (9 digits)\n2, 3\n\n\nS6 Timer\nMet\n5\n\n\nS7 Clock via RTC\nMet\n1, 4\n\n\nS8 OLED text\nMet\nall"
+  },
+  {
+    "objectID": "final-checkoff.html#demo",
+    "href": "final-checkoff.html#demo",
+    "title": "Final Checkoff",
+    "section": "Demo",
+    "text": "Demo\n\n\n\n\n\n\n\n\n#\nSay / do\nExpect\n\n\n\n\n1\nPower on, speak\nSplash → calculator; time on top row; MIC bar moves\n\n\n2\n“seven multiply six equals”\n42\n\n\n\n“minus five zero equals”\n-8\n\n\n3\n9 digits, “multiply nine nine equals”\nERROR / TOO BIG\n\n\n4\n“clock”, “one zero three zero”\nCLOCK SET TO 10:30\n\n\n\n“two five”\nHOURS ONLY GO TO 23\n\n\n5\n“timer”, “three zero start”\nCounts down from 00:30\n\n\n\n“stop”, “start”\nPause, resume\n\n\n\n(wait)\nTIME UP blinks; any word clears\n\n\n6\nHold PA1\nUART: filter OFF / filter ON\n\n\n7\nHold PA0 1 s, say words, hold PA0\nEnrollment starts, then cancels (saved set kept)\n\n\n\nPower cycle\nStill recognizes (flash)\n\n\n8\nClap / cough\nSAY AGAIN"
+  },
+  {
+    "objectID": "final-checkoff.html#system",
+    "href": "final-checkoff.html#system",
+    "title": "Final Checkoff",
+    "section": "System",
+    "text": "System\nSPH0645 mic --I2S--&gt; STM32L432KC --SPI--&gt; iCE40 UP5K --I2C--&gt; SSD1306 OLED\n                       PA0: enroll   PA1: filter bypass\n\n\n\nPart\nValue\n\n\n\n\nMCU clock\n80 MHz (MSI + PLL)\n\n\nMic sample rate\n62.5 kHz (SAI1, 4 MHz bit clock)\n\n\nAfter decimation\n15.625 kHz\n\n\nFrame\n256 samples = 16.4 ms, 12 bytes\n\n\nVocabulary\n19 words × 3 = 57 templates\n\n\nTemplate storage\n~19 KB in last 32 KB of flash\n\n\nOLED refresh\n~40 fps"
+  },
+  {
+    "objectID": "final-checkoff.html#firmware-loops",
+    "href": "final-checkoff.html#firmware-loops",
+    "title": "Final Checkoff",
+    "section": "Firmware loops",
+    "text": "Firmware loops\nAudio interrupt (DMA2_Channel1_IRQHandler → audio_half()), every 8.2 ms:\n\nDMA half-buffer full (512 samples).\nfe_push() per sample → feature frame every 16.4 ms.\nFrame → 32-slot queue fq[].\n\nMain loop (loop_once()):\n\nDrain queue → on_frame() → wc_feed().\nWord ended → teach_word() (enrolling) or recognise_word() → mode_word().\ncheck_teach_button() (PA0, 1 s hold).\nEvery 200 ms: mode_tick() (timer), redraw clock/timer/MIC bar, read PA1.\n\nTimers: SysTick 1 ms (g_ms: timer, buttons, refresh). RTC on 32.768 kHz LSE (LSI fallback).\nStartup (main()): hw_init() → rtc_init() → splash → fe_init(), wc_init() → enr_load() from flash → mode_reset() → mic_start() → loop."
+  },
+  {
+    "objectID": "final-checkoff.html#speech-recognition",
+    "href": "final-checkoff.html#speech-recognition",
+    "title": "Final Checkoff",
+    "section": "Speech recognition",
+    "text": "Speech recognition\n\n\n\n\n\n\n\n\n\n#\nStage\nFile\nDoes\n\n\n\n\n1\nCapture\nmidpointmain.c\nI2S → SAI1 → DMA → IRQ\n\n\n2\nFront end\nfrontend.c, fe_tables.h\nFIR + ÷4, DC block, 12 bands, log energy\n\n\n3\nWord capture\nwordcap.c\nStart/end of word vs. noise floor\n\n\n4\nFeatures\nceps.c\n12 bands → 11 loudness-independent values\n\n\n5\nCompare\ndtw.c\nTime-warped distance between two words\n\n\n6\nDecide\nrecog.c\nClosest of 57, or reject\n\n\n7\nStore\nenroll.c\nEnrollment, templates, flash save/load\n\n\n8\nAct\nmodes.c\nRoute word to calc / clock / timer\n\n\n\n\nDetails\nFront end (frontend.c)\n\nFIR: 64 taps, linear phase. Passband 0–6 kHz (±0.1 dB). ≥62 dB attenuation ≥9.6 kHz.\nDecimate ÷4: 62.5 → 15.625 kHz. PA1 held: FIR skipped, every 4th sample kept.\nDC blocker: pole 0.995.\n12 band-pass biquads, 230 Hz–5.2 kHz, log-spaced.\nLog energy per band per 256 samples, 1 byte, ~0.4 dB/step.\nFixed-point only.\n\nWord capture (wordcap.c)\n\n\n\n\n\n\n\nRule\nValue\n\n\n\n\nStart\n3 loud frames in a row\n\n\nEnd\n8 quiet frames (131 ms)\n\n\nPre-roll kept\n3 frames\n\n\nMin length\n12 frames (else ignored as click)\n\n\nMax length\n50 loud frames / 0.8 s (else TOO LONG)\n\n\nNoise floor\nFalls fast, rises slow\n\n\nAfter reset\nIgnore 4 frames (65 ms), then fast rise for 32 frames (0.5 s)\n\n\n\nFeatures (ceps.c)\n\nSubtract each band’s mean over the word (removes loudness).\nDCT, 11×12 table in fe_tables.h (cepstrum, like MFCC).\n11 × int8 per frame.\n\nDTW (dtw.c)\n\nFrame cost: sum of |differences| of 11 values.\nBand: ±8 frames around scaled diagonal.\nLength ratio &gt; 2: not compared.\nNormalized by path length. Shown in dB (“SEVEN 1.2 OF 1.7”).\n\nDecide (recog.c)\n\nPick label of nearest of 57 templates.\nLimit = mean + 2·SD of each template’s distance to its nearest same-word template.\nDistance &gt; limit → “SAY AGAIN (SEVEN?)”, ignored.\n\nEnrollment / flash (enroll.c, midpointmain.c)\n\nPA0 1 s → prompts each word 3 times.\nNew take must be within a fixed distance (ENR_REPEAT_LIMIT) of an earlier take of that word, else retake. Two misses in a row → restart that word from the new take.\nSave: audio paused → erase 16 pages → write header (checksum) + data, 8 bytes at a time → read back and verify → “SAVED. SAY A SUM” / “NOT SAVED - FLASH ERR”.\nPower-up: enr_load(); bad checksum = treated as not enrolled.\nPA0 during enrollment: cancel, reload saved set.\n\nAccuracy: 98.2% (56/57), firmware C on 57 recordings, each tested against the other 56. One error: minus → plus. Python prototype: 93%."
+  },
+  {
+    "objectID": "final-checkoff.html#modes",
+    "href": "final-checkoff.html#modes",
+    "title": "Final Checkoff",
+    "section": "Modes",
+    "text": "Modes\n\n\n\n\n\n\n\n\n\nWord\nCalculator\nClock\nTimer\n\n\n\n\nclock\n→ clock\n→ calculator\n→ clock\n\n\ntimer\n→ timer\n→ timer\n→ calculator\n\n\n0–9\nEnter number\nHHMM\nMMSS (SAY STOP FIRST if running)\n\n\nplus / minus / multiply\nOperator (leading minus = negative)\nNOT HERE\nNOT HERE\n\n\nequals\nResult\nSet early\nNOT HERE\n\n\nclear\nReset\nCancel entry\nReset\n\n\nstart\nNOT HERE\nSet early\nStart / resume\n\n\nstop\nNOT HERE\nCancel entry\nPause\n\n\n\n\n\n\n\n\n\n\nMode\nNotes\n\n\n\n\nCalculator (calc.c)\nLeft to right; 9 digits; &gt; ±999,999,999 → ERROR / TOO BIG; results chain\n\n\nClock (clock.c)\nSet at 4th digit; bad hour/minute digits refused; 00:00:00 until set\n\n\nTimer (timer.c)\nMax 99:59; at zero jumps to timer, TIME UP blinks; top row shows TMR mm:ss in other modes\n\n\n\nSwitching modes keeps state."
+  },
+  {
+    "objectID": "final-checkoff.html#fpga",
+    "href": "final-checkoff.html#fpga",
+    "title": "Final Checkoff",
+    "section": "FPGA",
+    "text": "FPGA\n\n\n\n\n\n\n\nModule\nFunction\n\n\n\n\nspi_rx.sv\nSPI bytes from MCU; flags packet start\n\n\nfifo.sv\nByte buffer\n\n\nrenderer.sv\nCommands: 0x01 clear, 0x02 text, 0x03 blink, 0x04 invert, 0x05 raw\n\n\nfont_rom.sv, font.mem\n5×7 font, 0x20–0x5F; scale 1–3\n\n\nSP256K (in top.sv)\n1 KB framebuffer, SPRAM\n\n\noled_refresh.sv\nSSD1306 init + framebuffer copy, ~25 ms/frame\n\n\ni2c_tx.sv\nI2C to OLED; NACK flag\n\n\ntop.sv\n24 MHz HSOSC; “FPGA OK” at boot; LED on NACK\n\n\n\nTestbench: sim/tb_top.sv, sim/prim_models.sv. Acts as MCU and OLED; checks picture and ACKs. Waves: docs/images/tb_top_waves.png, tb_top-waves-1210-1419.png."
+  },
+  {
+    "objectID": "final-checkoff.html#qa",
+    "href": "final-checkoff.html#qa",
+    "title": "Final Checkoff",
+    "section": "Q&A",
+    "text": "Q&A\n\n\n\n\n\n\n\nQuestion\nAnswer\n\n\n\n\nWhy DTW, not a neural net?\nKB of RAM, ms of compute, 3 examples per word, no training set\n\n\nSpeaker-dependent?\nYes. Templates are the user’s voice; new user re-enrolls\n\n\nWhy FIR before ÷4?\nWithout it, &gt;7.8 kHz aliases into speech band (PA1 demo)\n\n\nWhy MCU + FPGA?\nFPGA handles drawing and OLED refresh; MCU stays on audio\n\n\nNoisy room?\nFloor adapts; enroll in the same room\n\n\nSimilar words?\nPlus/minus closest; rejection limit prevents wild guesses\n\n\nLatency?\n131 ms end-of-word wait + a few ms DTW\n\n\nPower loss during save?\nChecksum fails → not loaded → re-enroll"
+  },
+  {
+    "objectID": "final-checkoff.html#limitations",
+    "href": "final-checkoff.html#limitations",
+    "title": "Final Checkoff",
+    "section": "Limitations",
+    "text": "Limitations\n\nTimer checked every 200 ms: TIME UP up to 0.2 s late.\nCalculator 9 digits vs. 6 in S5.\nLSE fails → LSI → seconds/hour drift."
+  },
+  {
+    "objectID": "final-checkoff.html#files",
+    "href": "final-checkoff.html#files",
+    "title": "Final Checkoff",
+    "section": "Files",
+    "text": "Files\nC (src/mcu/):\n\n\n\n\n\n\n\nGroup\nFiles\n\n\n\n\nMain\nmidpointmain.c\n\n\nRecognition\nfrontend, fe_tables.h, wordcap, ceps, dtw, recog, enroll, words.h\n\n\nApplication\ncalc, clock, timer, modes, splash\n\n\nHost tests\ntests/host/vic_eval.c, calc_test.c, modes_test.c, wav.c/.h, Makefile\n\n\n\nVerilog (src/fpga/): top.sv, spi_rx.sv, fifo.sv, renderer.sv, font_rom.sv, font.mem, oled_refresh.sv, i2c_tx.sv; sim/tb_top.sv, sim/prim_models.sv. Pins: src/pins.pdc."
+  },
+  {
+    "objectID": "midpoint-report.html",
+    "href": "midpoint-report.html",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "",
+    "text": "The Voice-Integrated Calculator (VIC) is a calculator, clock and timer controlled entirely by voice. The user says one word at a time, such as “seven,” “multiply,” “six,” “equals,” and VIC shows the result on a small OLED screen. Our system splits the work between the two boards. The STM32 microcontroller (MCU) listens to a microphone and decides which word was spoken. The FPGA takes care of the display, so the MCU only has to send it short text commands over SPI.\nAt the midpoint, the hardware path from microphone to screen works end to end. The MCU continuously reads audio from our I2S microphone. It detects each spoken word by comparing loudness to the background noise level in the room, and reports it on the OLED along with the word’s length. The screen also shows a running clock and a live microphone level bar. All of the display text is drawn by the FPGA, whose design is complete. This is what we will demonstrate at checkoff.\nWhat the hardware cannot do yet is tell which word was said. Before writing that part in C, we built the full recognition algorithm in Python to make sure it would work. On real recordings it identified words correctly 93% of the time, which beats the 90% goal from our proposal (Section 6). Our remaining work is to move that algorithm onto the MCU, add a way for the user to record and save their own word templates, build the calculator, clock and timer logic that responds to recognized words, and program the two control buttons, which are already wired on the breadboard but not yet read by the firmware."
+  },
+  {
+    "objectID": "midpoint-report.html#status-summary",
+    "href": "midpoint-report.html#status-summary",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "",
+    "text": "The Voice-Integrated Calculator (VIC) is a calculator, clock and timer controlled entirely by voice. The user says one word at a time, such as “seven,” “multiply,” “six,” “equals,” and VIC shows the result on a small OLED screen. Our system splits the work between the two boards. The STM32 microcontroller (MCU) listens to a microphone and decides which word was spoken. The FPGA takes care of the display, so the MCU only has to send it short text commands over SPI.\nAt the midpoint, the hardware path from microphone to screen works end to end. The MCU continuously reads audio from our I2S microphone. It detects each spoken word by comparing loudness to the background noise level in the room, and reports it on the OLED along with the word’s length. The screen also shows a running clock and a live microphone level bar. All of the display text is drawn by the FPGA, whose design is complete. This is what we will demonstrate at checkoff.\nWhat the hardware cannot do yet is tell which word was said. Before writing that part in C, we built the full recognition algorithm in Python to make sure it would work. On real recordings it identified words correctly 93% of the time, which beats the 90% goal from our proposal (Section 6). Our remaining work is to move that algorithm onto the MCU, add a way for the user to record and save their own word templates, build the calculator, clock and timer logic that responds to recognized words, and program the two control buttons, which are already wired on the breadboard but not yet read by the firmware."
+  },
+  {
+    "objectID": "midpoint-report.html#system-block-diagram",
+    "href": "midpoint-report.html#system-block-diagram",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "System Block Diagram",
+    "text": "System Block Diagram\nFigure 1 shows how the parts of VIC connect. The microphone sends audio to the MCU over I2S. The MCU sends display commands to the FPGA over SPI, and the FPGA drives the OLED over I2C. Two buttons connect to MCU GPIO pins. Some of the MCU blocks in the diagram show the final design rather than what runs today. The FIR filter, band energies, DTW matching and calculator are still in Python, and the current demo uses simpler loudness-based word detection in their place.\n\n\n\n\n\n\nFigure 1: System block diagram of VIC."
+  },
+  {
+    "objectID": "midpoint-report.html#breadboard-schematics",
+    "href": "midpoint-report.html#breadboard-schematics",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "Breadboard Schematics",
+    "text": "Breadboard Schematics\nFigure 2 shows the circuit on our breadboard. The microphone and OLED are powered from 3.3 V and share a common ground with both boards. The microphone’s SEL pin is tied to ground so that it sends its audio on the left I2S channel. The MCU and FPGA sit together on the E155 development board, so the SPI link between them uses the board’s own traces. The pin labeled MISO (D12) carries the SPI chip-select signal instead, since the FPGA never sends data back. The two buttons pull PA0 and PA1 to ground when pressed.\n\n\n\n\n\n\nFigure 2: Breadboard schematic."
+  },
+  {
+    "objectID": "midpoint-report.html#fpga-design",
+    "href": "midpoint-report.html#fpga-design",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "FPGA Design",
+    "text": "FPGA Design\n\nThe FPGA’s job is to turn simple commands from the MCU into pixels on the OLED. This keeps the MCU free to focus on audio, which needs most of its processing time. To print a word on the screen, the MCU only sends a few bytes: a command, a position, a font size and the characters.\nInside the FPGA, those bytes move through a short pipeline. The spi_rx module receives each byte from the MCU and passes it into a small FIFO, which holds the bytes until the next stage is ready. The renderer then reads each command. For text, it looks up each letter’s shape in a font ROM, scales it to the requested size, and writes the resulting pixels into a framebuffer. The framebuffer is a 1 KB block of on-chip memory that holds every pixel of the 128×64 screen. Separately, the oled_refresh module configures the OLED when power comes on, then continuously copies the framebuffer to the screen through our i2c_tx I2C controller. Because drawing and refreshing are separate, the MCU can update one line of text without redrawing the whole screen.\nBesides drawing text, the renderer can clear the screen, make selected rows blink, invert the colors, and draw small images. We will use these for the calculator and timer interface. At power-on, the FPGA displays “FPGA OK” by itself, which let us test the display before the MCU code was ready. An LED turns on if the OLED ever stops responding, which made wiring problems easy to spot."
+  },
+  {
+    "objectID": "midpoint-report.html#mcu-routines",
+    "href": "midpoint-report.html#mcu-routines",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "MCU Routines",
+    "text": "MCU Routines\nThe MCU firmware is written in C and controls the chip’s peripherals directly through their registers. At startup it configures the system clock, a UART for debug messages, the SPI link to the FPGA, the real-time clock, and the I2S interface to the microphone. From then on, audio capture runs in the background. The I2S peripheral and DMA fill a buffer with microphone samples without any work from the CPU. Every 16 ms an interrupt measures how loud that piece of audio was and places the result in a queue.\nThe main loop reads loudness values from that queue and decides when a word begins and ends. A word starts once the sound stays well above the room’s background noise for a few pieces in a row, and it ends once the sound drops back down. The background level is updated continuously, so detection still works if the room gets louder or quieter. A few times per second, the main loop also refreshes the clock, the word count and the level bar on the screen by sending text commands to the FPGA.\nEverything described above runs on the hardware today. The next routines to add will sit right after word detection. Once a word’s start and end are known, the MCU will compute its frequency-band fingerprint and match it against the stored templates using DTW. A state machine will then turn the sequence of recognized words into calculator, clock and timer actions. All of the recognition steps are already working in Python, so this stage is mostly a translation into C."
+  },
+  {
+    "objectID": "midpoint-report.html#sec-risk",
+    "href": "midpoint-report.html#sec-risk",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "Riskiest Element",
+    "text": "Riskiest Element\nIn our proposal, we named speech recognition accuracy as the riskiest part of the project, especially in the presence of background noise. Our plan was to record real audio, run our matching algorithm in Python, and show at least 90% accuracy by the midpoint.\nThe recognizer works by comparing each spoken word to saved recordings of every word in the vocabulary. It first splits the audio into 16 ms pieces and measures how much energy falls into each of 12 frequency bands, giving a kind of fingerprint of the word over time. It then compares that fingerprint against each saved template using dynamic time warping (DTW). DTW stretches or compresses the timing so that the same word still matches when it is spoken faster or slower. The closest template is chosen as the answer. If no template is close enough, the sound is rejected instead of being guessed.\nTo test accuracy, one team member recorded each of the 19 vocabulary words three times. We used two recordings of each word as templates and tested with the third, then rotated so each recording served as the test once. The recognizer got 53 of 57 words right, or 93%, which meets our 90% goal (Table 1). Three of the four mistakes were between words that sound alike, plus/minus and five/nine. Recording more templates per word should help with these. Figure 3 shows one example of the algorithm correctly identifying the word “nine.”\n\n\n\nTable 1: Word recognition accuracy on real recordings\n\n\n\n\n\nTest round\nCorrect\nMistakes\n\n\n\n\n1\n17 / 19\nminus→plus, three→one\n\n\n2\n18 / 19\nfive→nine\n\n\n3\n18 / 19\nplus→minus\n\n\nTotal\n53 / 57 (93%)\n\n\n\n\n\n\n\n\n\n\n\n\n\nFigure 3: The Python model processing the word “nine.” In the bottom-right panel, “nine” (green) has the smallest distance, so it is chosen as the match.\n\n\n\nWe also tested how background noise affects accuracy. Templates recorded in a quiet room stopped matching once the test audio became noisy. Templates recorded in the same noise as the test audio stayed near 90% accurate, even at fairly high noise levels. This tells us that VIC should have users record their templates in the room where they will use it. That is the purpose of the Calibrate button, which will let users re-record their templates whenever the room changes.\nOur proposal also raised three smaller concerns. The first was microphone signal quality. We have since switched from a PDM microphone to an I2S microphone (the SPH0645), which handles the low-level conversion itself and sends clean digital samples; it is already working on our hardware. The second was rounding error when the algorithm moves from Python to fixed-point C. Our Python model already uses the same number sizes the MCU will use, so the 93% result accounts for most of that effect. The third was that the system would have only a few voices to learn from. Because each user records their own templates, VIC adapts to whoever is using it rather than depending on a fixed library. We still plan to test it with each teammate’s voice."
+  },
+  {
+    "objectID": "midpoint-report.html#parts-status",
+    "href": "midpoint-report.html#parts-status",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "Parts Status",
+    "text": "Parts Status\n\nAll of the parts VIC needs have been received, and nothing else needs to be ordered (Table 2). The FPGA and MCU boards come from the E155 kit. The microphone, OLED and buttons are already on our breadboard.\n\n\n\nTable 2: Parts\n\n\n\n\n\nPart\nPart number\nQty\nStatus\n\n\n\n\nI2S microphone\nSPH0645LM4H (Adafruit 3421)\n1\nIn hand\n\n\nOLED display, 128×64\nSSD1306 I2C module\n1\nIn hand\n\n\nPushbutton\ntactile switch\n2\nIn hand\n\n\nUPduino v3.1 FPGA\n—\n1\nIn hand (E155 kit)\n\n\nNucleo-L432KC MCU\n—\n1\nIn hand (E155 kit)"
+  },
+  {
+    "objectID": "midpoint-report.html#appendix-a-mcu-code",
+    "href": "midpoint-report.html#appendix-a-mcu-code",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "Appendix A: MCU Code",
+    "text": "Appendix A: MCU Code\nFull source: src/midpointmain.c\n// midpointmain.c\nint main(void)\n{\n    hw_init();\n    log_str(\"\\r\\nmidpoint (single file)\\r\\n\");\n#if STEP == 1\n    uint32_t last = 0, secs = 0;\n    disp_clear();\n    disp_line(0, 1, \"STEP 1: MCU TO FPGA\", 0);\n    disp_line(2, 3, \"HELLO\", 1);\n    for (;;) {\n        if (g_ms - last &gt;= 1000) {\n            char b[24], *p = put_str(b, \"SECONDS \");\n            last += 1000;\n            put_int(p, ++secs);\n            disp_line(7, 1, b, 0);\n            log_str(\".\");\n        }\n    }\n#else\n    rtc_init();                                 /* can take a few seconds the first time */\n    screen_init();\n    mic_start();\n    for (;;) loop_once();\n#endif\n}\n// midpointmain.c\nstatic void audio_half(const int32_t *w)\n{\n    dbg_irq++;\n    dbg_l = ((uint32_t)w[0] &gt;&gt; 14) & 0x3FFFF;   /* one raw sample from each channel */\n    dbg_r = ((uint32_t)w[1] &gt;&gt; 14) & 0x3FFFF;\n    for (int i = 0; i &lt; HALF_FRAMES; i += 4) {\n        int32_t x = 0;\n        for (int k = 0; k &lt; 4; k++) x += w[2 * (i + k) + I2S_SLOT] &gt;&gt; 14;   /* 18-bit samples */\n        x &gt;&gt;= 2;                                /* average of 4: 62.5 kHz -&gt; 15.6 kHz */\n        dc += (x - dc) &gt;&gt; 7;                    /* remove the DC offset               */\n        x -= dc;\n        acc += (uint64_t)((int64_t)x * x);\n    }\n    if (++halves &lt; 2) return;\n    halves = 0;\n    int e = log8(acc);\n    acc = 0;\n    dbg_e = (uint32_t)e;\n    uint8_t next = (uint8_t)((q_head + 1) & 15);\n    if (next != q_tail) { q[q_head] = (uint8_t)(e &gt; 255 ? 255 : e); q_head = next; }\n}\n\nvoid DMA2_Channel1_IRQHandler(void)\n{\n    uint32_t isr = DMA2-&gt;ISR;\n    if (isr & DMA_ISR_HTIF1) { DMA2-&gt;IFCR = DMA_IFCR_CHTIF1; audio_half(&dma_buf[0]); }\n    if (isr & DMA_ISR_TCIF1) { DMA2-&gt;IFCR = DMA_IFCR_CTCIF1; audio_half(&dma_buf[2 * HALF_FRAMES]); }\n}\n// midpointmain.c\nstatic void on_slice(int e)                     /* e = loudness of one 16 ms slice    */\n{\n    if (floor_q4 &lt; 0) floor_q4 = e &lt;&lt; 4;\n    int fl = floor_q4 &gt;&gt; 4, loud = e &gt; fl + ON_MARGIN, quiet = e &lt; fl + OFF_MARGIN;\n    if (e - fl &gt; peak) peak = e - fl;\n\n    if (!in_word) {\n        if (loud) {\n            if (++loud_run &gt;= 3) { in_word = 1; frames = loud_run; quiet_run = 0; }\n        } else {\n            loud_run = 0;                       /* follow the room: down fast, up slowly */\n            floor_q4 += ((e &lt;&lt; 4) - floor_q4) / (((e &lt;&lt; 4) &lt; floor_q4) ? 4 : 32);\n        }\n        return;\n    }\n    frames++;\n    quiet_run = quiet ? quiet_run + 1 : 0;\n    if (frames &gt; 60) floor_q4 += 8;             /* stuck \"loud\": the room got noisier */\n    if (quiet_run &lt; 8) return;\n\n    in_word = 0; loud_run = 0;\n    if (frames - 8 &gt; 50) { draw(\"TOO LONG - TRY AGAIN\"); log_str(\"sound too long\\r\\n\"); return; }\n    char b[32], *p;\n    words++;\n    last_ms = (uint32_t)(frames - 8) * 16;\n    p = put_str(big, \"WORD \"); put_int(p, words);\n    draw(0);\n    p = put_str(b, \"WORD \"); p = put_int(p, words); p = put_str(p, \"  ms=\"); p = put_int(p, last_ms);\n    put_str(p, \"\\r\\n\"); log_str(b);\n}"
+  },
+  {
+    "objectID": "midpoint-report.html#appendix-b-fpga-code",
+    "href": "midpoint-report.html#appendix-b-fpga-code",
+    "title": "Midpoint Report: Voice-Integrated Calculator",
+    "section": "Appendix B: FPGA Code",
+    "text": "Appendix B: FPGA Code\nFull source: src/fpga/\n// fpga/top.sv\n    // SPI Reciever and FIFO \n    logic       rx_valid, rx_first;\n    logic [7:0] rx_data;\n    spi_rx u_rx (.clk, .rst_n, .sck(spi_sck), .mosi(spi_mosi), .cs_n(spi_cs_n),\n                 .valid(rx_valid), .first(rx_first), .data(rx_data));\n\n    logic       ff_valid, ff_pop;\n    logic [8:0] ff_q;\n    fifo #(.W(9), .AW(4)) u_fifo (.clk, .rst_n, .push(rx_valid), .din({rx_first, rx_data}),\n// fpga/spi_rx.sv\n    always_ff @(posedge clk) begin\n        sck_s  &lt;= {sck_s[1:0], sck};\n        cs_s   &lt;= {cs_s[1:0], cs_n};\n        mosi_s &lt;= {mosi_s[0], mosi};\n    end\n    wire sck_rise = sck_s[1] & ~sck_s[2];\n\n    always_ff @(posedge clk) begin\n        valid &lt;= 1'b0;\n        if (!rst_n || cs_s[1]) begin\n            nbit &lt;= 3'd0;\n            is_first &lt;= 1'b1;\n        end else if (sck_rise) begin\n            sh   &lt;= {sh[5:0], mosi_s[1]};\n            nbit &lt;= nbit + 3'd1;\n            if (nbit == 3'd7) begin\n                valid    &lt;= 1'b1;\n                data     &lt;= {sh, mosi_s[1]};\n                first    &lt;= is_first;\n                is_first &lt;= 1'b0;\n            end\n        end\n    end"
+  },
+  {
+    "objectID": "fpga-design.html",
+    "href": "fpga-design.html",
+    "title": "FPGA Design",
+    "section": "",
+    "text": "The FPGA (iCE40 UP5K) drives the OLED so that the MCU can spend its time on audio. The MCU sends short commands over SPI, such as “clear the screen” or “write this text at this position and size.” The FPGA renders each command into a 1 KB framebuffer and continuously copies the framebuffer to the SSD1306 OLED over I2C. Drawing and refreshing are independent, so the MCU can change one line without redrawing the screen. At power-up the FPGA displays “FPGA OK” on its own. An LED turns on if the OLED does not acknowledge an I2C transfer."
+  },
+  {
+    "objectID": "fpga-design.html#overview",
+    "href": "fpga-design.html#overview",
+    "title": "FPGA Design",
+    "section": "",
+    "text": "The FPGA (iCE40 UP5K) drives the OLED so that the MCU can spend its time on audio. The MCU sends short commands over SPI, such as “clear the screen” or “write this text at this position and size.” The FPGA renders each command into a 1 KB framebuffer and continuously copies the framebuffer to the SSD1306 OLED over I2C. Drawing and refreshing are independent, so the MCU can change one line without redrawing the screen. At power-up the FPGA displays “FPGA OK” on its own. An LED turns on if the OLED does not acknowledge an I2C transfer."
+  },
+  {
+    "objectID": "fpga-design.html#block-diagram",
+    "href": "fpga-design.html#block-diagram",
+    "title": "FPGA Design",
+    "section": "Block Diagram",
+    "text": "Block Diagram\n\n\n\nFPGA block diagram."
+  },
+  {
+    "objectID": "fpga-design.html#modules",
+    "href": "fpga-design.html#modules",
+    "title": "FPGA Design",
+    "section": "Modules",
+    "text": "Modules\n\n\n\n\n\n\n\nModule\nFunction\n\n\n\n\ntop.sv\nTop level. 24 MHz internal oscillator (HSOSC), SPRAM framebuffer, boot message, NACK LED\n\n\nspi_rx.sv\nSynchronizes SCK, MOSI and CS to the system clock and outputs one byte at a time; flags the first byte of each packet\n\n\nfifo.sv\nBuffers received bytes until the renderer is ready\n\n\nrenderer.sv\nDecodes commands and writes pixels into the framebuffer\n\n\nfont_rom.sv, font.mem\n5×7 font for ASCII 0x20–0x5F\n\n\noled_refresh.sv\nSends the SSD1306 initialization sequence, then copies the framebuffer to the OLED (about 25 ms per frame)\n\n\ni2c_tx.sv\nI2C controller; reports NACK"
+  },
+  {
+    "objectID": "fpga-design.html#command-format",
+    "href": "fpga-design.html#command-format",
+    "title": "FPGA Design",
+    "section": "Command Format",
+    "text": "Command Format\nEach command is one SPI packet (one CS low period). The first byte is the opcode.\n\n\n\n\n\n\n\n\nOpcode\nCommand\nEffect\n\n\n\n\n0x01\nClear\nClears the framebuffer\n\n\n0x02\nText\nDraws a string at a given row and column, at scale 1 to 3\n\n\n0x03\nBlink\nMakes selected rows blink\n\n\n0x04\nInvert\nInverts the display\n\n\n0x05\nRaw\nWrites raw bytes to the framebuffer (small images)"
+  },
+  {
+    "objectID": "fpga-design.html#simulation",
+    "href": "fpga-design.html#simulation",
+    "title": "FPGA Design",
+    "section": "Simulation",
+    "text": "Simulation\nThe testbench src/fpga/sim/tb_top.sv acts as both the MCU and the OLED. It sends SPI commands, acknowledges I2C transfers, rebuilds the picture that the FPGA sends to the OLED, and checks it against the expected picture. src/fpga/sim/prim_models.sv provides simulation models of the iCE40 primitives.\n\n\n\nStart of OLED initialization over I2C. The FPGA sends the OLED address (0x78), a control byte (0x00), then SSD1306 setup commands (0xD5, 0x80, 0xA8, …). The testbench acknowledges each byte (ack_drive) and the NACK LED stays off.\n\n\n\n\n\nOne full frame refresh. is_data stays high while the FPGA streams all 1024 framebuffer bytes (ptr reaches 0x400) to the OLED in about 25 ms, after which the frame counter increments."
+  },
+  {
+    "objectID": "fpga-design.html#source",
+    "href": "fpga-design.html#source",
+    "title": "FPGA Design",
+    "section": "Source",
+    "text": "Source\nhttps://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/fpga"
+  },
+  {
+    "objectID": "results.html",
+    "href": "results.html",
+    "title": "Results",
+    "section": "",
+    "text": "All eight specifications were met. Details are on the Documentation page.\n\n\n\nSpec\nResult\n\n\n\n\nS1 Capture and process sound\nMet\n\n\nS2 Filter on/off button\nMet\n\n\nS3 Enroll the 19-word vocabulary\nMet\n\n\nS4 Identify the spoken word, else ignore it\nMet\n\n\nS5 6-digit calculator\nMet (9 digits)\n\n\nS6 Timer\nMet\n\n\nS7 Clock via RTC\nMet\n\n\nS8 Text and numbers on the OLED\nMet"
+  },
+  {
+    "objectID": "results.html#specifications",
+    "href": "results.html#specifications",
+    "title": "Results",
+    "section": "",
+    "text": "All eight specifications were met. Details are on the Documentation page.\n\n\n\nSpec\nResult\n\n\n\n\nS1 Capture and process sound\nMet\n\n\nS2 Filter on/off button\nMet\n\n\nS3 Enroll the 19-word vocabulary\nMet\n\n\nS4 Identify the spoken word, else ignore it\nMet\n\n\nS5 6-digit calculator\nMet (9 digits)\n\n\nS6 Timer\nMet\n\n\nS7 Clock via RTC\nMet\n\n\nS8 Text and numbers on the OLED\nMet"
+  },
+  {
+    "objectID": "results.html#recognition-accuracy",
+    "href": "results.html#recognition-accuracy",
+    "title": "Results",
+    "section": "Recognition Accuracy",
+    "text": "Recognition Accuracy\nAccuracy was measured on 57 recordings (19 words × 3 takes from one speaker). Each recording was tested against the other 56 using the firmware C code compiled on a host computer (tests/host/vic_eval.c).\n\n\n\nVersion\nCorrect\nAccuracy\n\n\n\n\nPython prototype (midpoint)\n53 / 57\n93.0%\n\n\nFirmware C\n56 / 57\n98.2%\n\n\n\nThe one firmware error was “minus” recognized as “plus.” The project goal was 90%."
+  },
+  {
+    "objectID": "results.html#timing-and-resources",
+    "href": "results.html#timing-and-resources",
+    "title": "Results",
+    "section": "Timing and Resources",
+    "text": "Timing and Resources\n\n\n\n\n\n\n\nQuantity\nValue\n\n\n\n\nAudio sample rate\n62.5 kHz, decimated to 15.625 kHz\n\n\nFeature frame\n256 samples (16.4 ms), 12 bytes\n\n\nDelay after end of word\n131 ms (8 quiet frames) plus a few ms for DTW\n\n\nTemplates\n57 (19 words × 3), about 19 KB of flash\n\n\nOLED refresh\nabout 25 ms per frame (about 40 frames/s)"
+  },
+  {
+    "objectID": "results.html#fpga-simulation",
+    "href": "results.html#fpga-simulation",
+    "title": "Results",
+    "section": "FPGA Simulation",
+    "text": "FPGA Simulation\nThe FPGA testbench passed: the picture received by the simulated OLED matched the expected picture, and every I2C byte was acknowledged. See FPGA Design for waveforms."
+  },
+  {
+    "objectID": "results.html#limitations",
+    "href": "results.html#limitations",
+    "title": "Results",
+    "section": "Limitations",
+    "text": "Limitations\n\nThe recognizer is speaker-dependent. A new user must re-enroll.\nAccuracy drops if the room noise during use is very different from the noise during enrollment.\nThe timer is checked every 200 ms, so TIME UP can appear up to 0.2 s late.\nIf the 32.768 kHz crystal fails to start, the RTC falls back to the internal LSI oscillator and the clock drifts by seconds per hour."
+  },
+  {
+    "objectID": "results.html#photos-and-video",
+    "href": "results.html#photos-and-video",
+    "title": "Results",
+    "section": "Photos and Video",
+    "text": "Photos and Video\n\n\n\n\n\n\n\n\nFront of the device.\n\n\n\n\n\n\n\nBack of the device."
+  },
+  {
+    "objectID": "mcu-design.html",
+    "href": "mcu-design.html",
+    "title": "MCU Design",
+    "section": "",
+    "text": "The STM32L432KC runs at 80 MHz. It captures audio from the microphone, recognizes spoken words, runs the calculator, clock and timer, and sends display commands to the FPGA. All peripherals are configured through their registers. All signal processing uses integer (fixed-point) math.\n\n\n\nPeripheral\nUse\n\n\n\n\nSAI1 + DMA2\nI2S audio from the microphone, 62.5 kHz\n\n\nSPI\nDisplay commands to the FPGA\n\n\nRTC (32.768 kHz LSE, LSI fallback)\nClock mode\n\n\nSysTick (1 ms)\nTimer mode, button debounce, screen refresh\n\n\nFlash (last 32 KB)\nStored word templates\n\n\nGPIO PA0, PA1\nEnroll button, filter-bypass button\n\n\nUSART\nDebug messages"
+  },
+  {
+    "objectID": "mcu-design.html#overview",
+    "href": "mcu-design.html#overview",
+    "title": "MCU Design",
+    "section": "",
+    "text": "The STM32L432KC runs at 80 MHz. It captures audio from the microphone, recognizes spoken words, runs the calculator, clock and timer, and sends display commands to the FPGA. All peripherals are configured through their registers. All signal processing uses integer (fixed-point) math.\n\n\n\nPeripheral\nUse\n\n\n\n\nSAI1 + DMA2\nI2S audio from the microphone, 62.5 kHz\n\n\nSPI\nDisplay commands to the FPGA\n\n\nRTC (32.768 kHz LSE, LSI fallback)\nClock mode\n\n\nSysTick (1 ms)\nTimer mode, button debounce, screen refresh\n\n\nFlash (last 32 KB)\nStored word templates\n\n\nGPIO PA0, PA1\nEnroll button, filter-bypass button\n\n\nUSART\nDebug messages"
+  },
+  {
+    "objectID": "mcu-design.html#firmware-flow",
+    "href": "mcu-design.html#firmware-flow",
+    "title": "MCU Design",
+    "section": "Firmware Flow",
+    "text": "Firmware Flow\nStartup: configure clocks and peripherals → start RTC → show splash screen → initialize front end and word capture → load templates from flash → start microphone.\nAudio interrupt (every 8.2 ms): the DMA half-buffer (512 samples) is passed through the front end. Every 256 output samples (16.4 ms) produce one feature frame, which is placed in a 32-entry queue.\nMain loop:\n\nTake frames from the queue and pass them to word capture.\nWhen a word ends, either store it (during enrollment) or recognize it and pass the result to the active mode.\nCheck the enroll button (held 1 s).\nEvery 200 ms: update the timer, redraw the clock, timer and microphone level bar, and read the filter-bypass button."
+  },
+  {
+    "objectID": "mcu-design.html#recognition-pipeline",
+    "href": "mcu-design.html#recognition-pipeline",
+    "title": "MCU Design",
+    "section": "Recognition Pipeline",
+    "text": "Recognition Pipeline\n\n\n\n\n\n\n\n\nStage\nFile\nFunction\n\n\n\n\nFront end\nfrontend.c\n64-tap FIR low-pass (0–6 kHz passband, ≥62 dB stopband from 9.6 kHz), decimate by 4 to 15.625 kHz, DC blocker, 12 band-pass filters (230 Hz–5.2 kHz), log energy per band per frame\n\n\nWord capture\nwordcap.c\nStarts a word after 3 loud frames and ends it after 8 quiet frames, relative to an adaptive noise floor. Words shorter than 12 frames are ignored; words longer than 0.8 s are rejected\n\n\nFeatures\nceps.c\nRemoves each band’s mean over the word (loudness independence), then applies a DCT to give 11 values per frame\n\n\nMatching\ndtw.c\nDynamic time warping distance between two words, within a ±8-frame band, normalized by path length\n\n\nDecision\nrecog.c\nPicks the nearest of the 57 templates. Rejects the word (“SAY AGAIN”) if the distance is above a limit computed from the templates themselves (mean + 2 standard deviations of the within-word distances)\n\n\nEnrollment\nenroll.c\nPrompts each of the 19 words 3 times and asks again if a take does not match the earlier ones. Saves to flash with a checksum and verifies by reading back\n\n\n\nHolding PA1 skips the FIR filter, so the user can compare recognition with and without anti-aliasing."
+  },
+  {
+    "objectID": "mcu-design.html#modes",
+    "href": "mcu-design.html#modes",
+    "title": "MCU Design",
+    "section": "Modes",
+    "text": "Modes\nmodes.c routes each recognized word to the active mode. “clock” and “timer” switch modes; switching keeps each mode’s state.\n\n\n\n\n\n\n\n\nMode\nFile\nBehavior\n\n\n\n\nCalculator\ncalc.c\nDigits build a number (up to 9 digits). plus, minus and multiply are evaluated left to right. equals shows the result, which can be used in the next operation. Results beyond ±999,999,999 show ERROR / TOO BIG\n\n\nClock\nclock.c\nFour digits set HH:MM on the RTC. Invalid times are refused\n\n\nTimer\ntimer.c\nDigits set MM:SS (up to 99:59). start, stop and clear control the countdown. TIME UP blinks at zero"
+  },
+  {
+    "objectID": "mcu-design.html#source",
+    "href": "mcu-design.html#source",
+    "title": "MCU Design",
+    "section": "Source",
+    "text": "Source\nhttps://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw/src/mcu"
   }
 ]

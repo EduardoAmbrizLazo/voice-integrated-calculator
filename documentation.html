@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -42,10 +42,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,6 +119,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./team.html"> 
 <span class="menu-text">Team</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./midpoint-report.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./final-checkoff.html"> 
+<span class="menu-text">Final Checkoff</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -131,8 +139,32 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#specifications" id="toc-specifications" class="nav-link active" data-scroll-target="#specifications">Specifications</a>
+  <ul class="collapse">
+  <li><a href="#s1-capture-sound-from-the-mic-and-process-it-met" id="toc-s1-capture-sound-from-the-mic-and-process-it-met" class="nav-link" data-scroll-target="#s1-capture-sound-from-the-mic-and-process-it-met">S1: Capture sound from the mic and process it: Met</a></li>
+  <li><a href="#s2-let-the-user-switch-filtering-off-met" id="toc-s2-let-the-user-switch-filtering-off-met" class="nav-link" data-scroll-target="#s2-let-the-user-switch-filtering-off-met">S2: Let the user switch filtering off: Met</a></li>
+  <li><a href="#s3-let-the-user-enroll-the-19-word-vocabulary-met" id="toc-s3-let-the-user-enroll-the-19-word-vocabulary-met" class="nav-link" data-scroll-target="#s3-let-the-user-enroll-the-19-word-vocabulary-met">S3: Let the user enroll the 19-word vocabulary: Met</a></li>
+  <li><a href="#s4-identify-the-spoken-word-or-ignore-it-met" id="toc-s4-identify-the-spoken-word-or-ignore-it-met" class="nav-link" data-scroll-target="#s4-identify-the-spoken-word-or-ignore-it-met">S4: Identify the spoken word, or ignore it: Met</a></li>
+  <li><a href="#s5-work-as-a-6-digit-calculator-met" id="toc-s5-work-as-a-6-digit-calculator-met" class="nav-link" data-scroll-target="#s5-work-as-a-6-digit-calculator-met">S5: Work as a 6-digit calculator: Met</a></li>
+  <li><a href="#s6-work-as-a-timer-met" id="toc-s6-work-as-a-timer-met" class="nav-link" data-scroll-target="#s6-work-as-a-timer-met">S6: Work as a timer: Met</a></li>
+  <li><a href="#s7-work-as-a-clock-via-the-rtc-met" id="toc-s7-work-as-a-clock-via-the-rtc-met" class="nav-link" data-scroll-target="#s7-work-as-a-clock-via-the-rtc-met">S7: Work as a clock via the RTC: Met</a></li>
+  <li><a href="#s8-show-text-and-numbers-on-the-oled-met" id="toc-s8-show-text-and-numbers-on-the-oled-met" class="nav-link" data-scroll-target="#s8-show-text-and-numbers-on-the-oled-met">S8: Show text and numbers on the OLED: Met</a></li>
+  </ul></li>
+  <li><a href="#new-hardware" id="toc-new-hardware" class="nav-link" data-scroll-target="#new-hardware">New Hardware</a>
+  <ul class="collapse">
+  <li><a href="#sph0645lm4h-i2s-mems-microphone" id="toc-sph0645lm4h-i2s-mems-microphone" class="nav-link" data-scroll-target="#sph0645lm4h-i2s-mems-microphone">SPH0645LM4H I2S MEMS microphone</a></li>
+  <li><a href="#ssd1306-12864-oled" id="toc-ssd1306-12864-oled" class="nav-link" data-scroll-target="#ssd1306-12864-oled">SSD1306 128×64 OLED</a></li>
+  </ul></li>
+  <li><a href="#schematics" id="toc-schematics" class="nav-link" data-scroll-target="#schematics">Schematics</a></li>
+  <li><a href="#bill-of-materials" id="toc-bill-of-materials" class="nav-link" data-scroll-target="#bill-of-materials">Bill of Materials</a></li>
+  <li><a href="#source-code" id="toc-source-code" class="nav-link" data-scroll-target="#source-code">Source Code</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -156,8 +188,193 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="specifications" class="level2">
+<h2 class="anchored" data-anchor-id="specifications">Specifications</h2>
+<ul>
+<li>S1: Capture sound from the mic and process it</li>
+<li>S2: Let the user switch filtering off</li>
+<li>S3: Let the user enroll the 19-word vocabulary</li>
+<li>S4: Identify the spoken word, else ignore it</li>
+<li>S5: Work as a 6-digit calculator</li>
+<li>S6: Work as a timer</li>
+<li>S7: Work as a clock via the RTC</li>
+<li>S8: Show text and numbers on the OLED</li>
+</ul>
+<section id="s1-capture-sound-from-the-mic-and-process-it-met" class="level3">
+<h3 class="anchored" data-anchor-id="s1-capture-sound-from-the-mic-and-process-it-met">S1: Capture sound from the mic and process it: Met</h3>
+<p>The microphone streams audio into the microcontroller continuously in the background, so the processor is free to do other work while sound arrives. We clean up the signal by removing its constant offset and filtering out unneeded high frequencies, then summarize each short slice of audio as its loudness across a set of pitch bands, much like how the ear hears. A word detector compares that loudness against the room’s background noise to find where each word starts and ends.</p>
+</section>
+<section id="s2-let-the-user-switch-filtering-off-met" class="level3">
+<h3 class="anchored" data-anchor-id="s2-let-the-user-switch-filtering-off-met">S2: Let the user switch filtering off: Met</h3>
+<p>A dedicated push button turns the anti-alias filter off for as long as it is held down. This lets the user directly compare how the system hears and recognizes speech with and without filtering in the same session. Each change is also reported over the serial port, which confirms the button is working.</p>
+</section>
+<section id="s3-let-the-user-enroll-the-19-word-vocabulary-met" class="level3">
+<h3 class="anchored" data-anchor-id="s3-let-the-user-enroll-the-19-word-vocabulary-met">S3: Let the user enroll the 19-word vocabulary: Met</h3>
+<p>Holding the enrollment button starts a guided session in which the screen prompts the user to say each word several times. Each new recording is checked against the user’s earlier ones, and a take that sounds noticeably off is asked for again so a cough or stumble doesn’t spoil a word. When enrollment finishes, the recordings are saved in the microcontroller’s flash memory and loaded again at every power-up, so enrollment is only needed once. Because the templates come from the current user’s own voice, anyone can re-enroll and the device adapts to them.</p>
+</section>
+<section id="s4-identify-the-spoken-word-or-ignore-it-met" class="level3">
+<h3 class="anchored" data-anchor-id="s4-identify-the-spoken-word-or-ignore-it-met">S4: Identify the spoken word, or ignore it: Met</h3>
+<p>Each spoken word is compared with every enrolled recording using dynamic time warping, which lines the recordings up in time so a match still works when the user speaks faster or slower than during enrollment. The closest match is accepted only if it is close enough. Anything too far from every enrolled word is shown as “SAY AGAIN” and ignored, so background chatter and unknown words don’t trigger actions.</p>
+</section>
+<section id="s5-work-as-a-6-digit-calculator-met" class="level3">
+<h3 class="anchored" data-anchor-id="s5-work-as-a-6-digit-calculator-met">S5: Work as a 6-digit calculator: Met</h3>
+<p>Recognized words drive the calculator directly: number words build values digit by digit (up to nine digits, more than the six we planned), and “plus”, “minus”, “multiply”, “equals” and “clear” perform the matching operations. Results can chain into the next operation, and negative results and overflow are handled cleanly. The current entry and the result are shown on the display as the user speaks.</p>
+</section>
+<section id="s6-work-as-a-timer-met" class="level3">
+<h3 class="anchored" data-anchor-id="s6-work-as-a-timer-met">S6: Work as a timer: Met</h3>
+<p>Saying “timer” switches the device into timer mode. The user says the time as digits and then “start” to count down; “stop” pauses, “start” resumes and “clear” resets, all hands-free. The countdown is timed by a 1 ms hardware timer interrupt, so it keeps counting while audio processing runs. The time left is shown on the display, and the screen blinks “TIME UP” at zero.</p>
+</section>
+<section id="s7-work-as-a-clock-via-the-rtc-met" class="level3">
+<h3 class="anchored" data-anchor-id="s7-work-as-a-clock-via-the-rtc-met">S7: Work as a clock via the RTC: Met</h3>
+<p>The clock runs on the microcontroller’s built-in real-time clock, a dedicated hardware timer that keeps counting independently of the main program. The user sets it by voice after saying “clock”, hours first (“one zero three zero” sets 10:30), and impossible times are refused; until then it shows 00:00:00. Because it is separate hardware, heavy audio processing never causes the displayed time to drift or stall.</p>
+</section>
+<section id="s8-show-text-and-numbers-on-the-oled-met" class="level3">
+<h3 class="anchored" data-anchor-id="s8-show-text-and-numbers-on-the-oled-met">S8: Show text and numbers on the OLED: Met</h3>
+<p>The microcontroller sends short commands such as “write this text here” or “clear the screen”, and the FPGA handles all the drawing and keeps the OLED constantly refreshed. This frees the microcontroller to focus on audio and recognition. On power-up the FPGA shows its own “FPGA OK” message, and both simulation and hardware testing confirmed the screen matched exactly what was sent.</p>
+</section>
+</section>
+<section id="new-hardware" class="level2">
+<h2 class="anchored" data-anchor-id="new-hardware">New Hardware</h2>
+<section id="sph0645lm4h-i2s-mems-microphone" class="level3">
+<h3 class="anchored" data-anchor-id="sph0645lm4h-i2s-mems-microphone">SPH0645LM4H I2S MEMS microphone</h3>
+<p>The SPH0645LM4H (Adafruit breakout 3421) is a digital MEMS microphone. It contains its own ADC and sends 18-bit samples in a 32-bit I2S frame, so the MCU does not need an analog front end. The MCU’s SAI1 peripheral generates the I2S bit clock (4 MHz) and word select, which sets a 62.5 kHz sample rate, and DMA moves the samples into memory. The SEL pin is tied to ground, so the microphone transmits on the left channel. Samples are left-justified and are shifted right by 14 bits to recover the 18-bit value.</p>
+</section>
+<section id="ssd1306-12864-oled" class="level3">
+<h3 class="anchored" data-anchor-id="ssd1306-12864-oled">SSD1306 128×64 OLED</h3>
+<p>The display is a 0.96 in. 128×64 monochrome OLED module with an SSD1306 controller on an I2C interface. The controller holds 1 KB of display RAM organized as 8 pages of 128 columns, with each byte covering 8 vertical pixels. The FPGA sends an initialization sequence at power-up and then streams its framebuffer to the display RAM in horizontal addressing mode.</p>
+</section>
+</section>
+<section id="schematics" class="level2">
+<h2 class="anchored" data-anchor-id="schematics">Schematics</h2>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/system-schematic.jpeg" class="img-fluid figure-img" style="width:100.0%"></p>
+<figcaption>System block diagram.</figcaption>
+</figure>
+</div>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/breaboard-schematic.png" class="img-fluid figure-img" style="width:95.0%"></p>
+<figcaption>Breadboard schematic. The microphone and OLED run from 3.3 V. The SPI link between the MCU and FPGA uses traces on the E155 development board; D12 carries chip select. The buttons pull PA0 (enroll) and PA1 (filter bypass) to ground.</figcaption>
+</figure>
+</div>
+</section>
+<section id="bill-of-materials" class="level2">
+<h2 class="anchored" data-anchor-id="bill-of-materials">Bill of Materials</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Part number</th>
+<th>Qty</th>
+<th>Unit price</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I2S MEMS microphone breakout</td>
+<td>Adafruit 3421 (SPH0645LM4H)</td>
+<td>1</td>
+<td>$6.95</td>
+<td>$6.95</td>
+</tr>
+<tr class="even">
+<td>0.96 in. 128×64 I2C OLED</td>
+<td>SSD1306 module</td>
+<td>1</td>
+<td>TBD</td>
+<td>TBD</td>
+</tr>
+<tr class="odd">
+<td>Pushbutton</td>
+<td>Tactile switch</td>
+<td>2</td>
+<td>TBD</td>
+<td>TBD</td>
+</tr>
+<tr class="even">
+<td>Nucleo-L432KC (STM32L432KC)</td>
+<td>E155 kit</td>
+<td>1</td>
+<td>$0 (provided)</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td>UPduino v3.1 (iCE40 UP5K)</td>
+<td>E155 kit</td>
+<td>1</td>
+<td>$0 (provided)</td>
+<td>$0</td>
+</tr>
+<tr class="even">
+<td>3D-printed enclosure</td>
+<td>PLA</td>
+<td>1</td>
+<td>$0</td>
+<td>$0</td>
+</tr>
+<tr class="odd">
+<td><strong>Total</strong></td>
+<td></td>
+<td></td>
+<td></td>
+<td><strong>TBD</strong></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="source-code" class="level2">
+<h2 class="anchored" data-anchor-id="source-code">Source Code</h2>
+<p>All code is on GitHub: <a href="https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw" class="uri">https://github.com/EduardoAmbrizLazo/voice-integrated-calculator/tree/dtw</a></p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Folder</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>src/mcu/</code></td>
+<td>MCU firmware (C)</td>
+</tr>
+<tr class="even">
+<td><code>src/fpga/</code></td>
+<td>FPGA design (SystemVerilog); testbench in <code>src/fpga/sim/</code></td>
+</tr>
+<tr class="odd">
+<td><code>src/pins.pdc</code></td>
+<td>FPGA pin constraints</td>
+</tr>
+<tr class="even">
+<td><code>src/vic_proj/</code></td>
+<td>SEGGER Embedded Studio project</td>
+</tr>
+<tr class="odd">
+<td><code>tests/host/</code></td>
+<td>Host-side C tests (recognition accuracy, calculator, modes)</td>
+</tr>
+<tr class="even">
+<td><code>src/proofofconcept/</code></td>
+<td>Python prototype of the recognizer</td>
+</tr>
+</tbody>
+</table>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -233,7 +450,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/EduardoAmbrizLazo\.github\.io\/voice-integrated-calculator\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }

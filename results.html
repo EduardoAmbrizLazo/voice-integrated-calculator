@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
 
 <meta charset="utf-8">
-<meta name="generator" content="quarto-1.10.19">
+<meta name="generator" content="quarto-1.10.18">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
@@ -42,10 +42,10 @@ ul.task-list li input[type="checkbox"] {
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <script src="site_libs/quarto-html/anchor.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-bf27225e3a48a9273f3daa8f8e829971.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <script src="site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
-<link href="site_libs/bootstrap/bootstrap-172ba59bd5e0b52282274ba0c0cc16fc.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/bootstrap/bootstrap-445b8638c3d06994fee0907d791121c4.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -119,6 +119,14 @@ ul.task-list li input[type="checkbox"] {
     <a class="nav-link" href="./team.html"> 
 <span class="menu-text">Team</span></a>
   </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./midpoint-report.html"> 
+<span class="menu-text">Midpoint Report</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="./final-checkoff.html"> 
+<span class="menu-text">Final Checkoff</span></a>
+  </li>  
 </ul>
           </div> <!-- /navcollapse -->
             <div class="quarto-navbar-tools">
@@ -131,8 +139,19 @@ ul.task-list li input[type="checkbox"] {
 <div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
 <!-- sidebar -->
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
-        
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#specifications" id="toc-specifications" class="nav-link active" data-scroll-target="#specifications">Specifications</a></li>
+  <li><a href="#recognition-accuracy" id="toc-recognition-accuracy" class="nav-link" data-scroll-target="#recognition-accuracy">Recognition Accuracy</a></li>
+  <li><a href="#timing-and-resources" id="toc-timing-and-resources" class="nav-link" data-scroll-target="#timing-and-resources">Timing and Resources</a></li>
+  <li><a href="#fpga-simulation" id="toc-fpga-simulation" class="nav-link" data-scroll-target="#fpga-simulation">FPGA Simulation</a></li>
+  <li><a href="#limitations" id="toc-limitations" class="nav-link" data-scroll-target="#limitations">Limitations</a></li>
+  <li><a href="#photos-and-video" id="toc-photos-and-video" class="nav-link" data-scroll-target="#photos-and-video">Photos and Video</a></li>
+  </ul>
+</nav>
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content">
@@ -156,8 +175,155 @@ ul.task-list li input[type="checkbox"] {
 </header>
 
 
+<section id="specifications" class="level2">
+<h2 class="anchored" data-anchor-id="specifications">Specifications</h2>
+<p>All eight specifications were met. Details are on the <a href="./documentation.html">Documentation</a> page.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Spec</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1 Capture and process sound</td>
+<td>Met</td>
+</tr>
+<tr class="even">
+<td>S2 Filter on/off button</td>
+<td>Met</td>
+</tr>
+<tr class="odd">
+<td>S3 Enroll the 19-word vocabulary</td>
+<td>Met</td>
+</tr>
+<tr class="even">
+<td>S4 Identify the spoken word, else ignore it</td>
+<td>Met</td>
+</tr>
+<tr class="odd">
+<td>S5 6-digit calculator</td>
+<td>Met (9 digits)</td>
+</tr>
+<tr class="even">
+<td>S6 Timer</td>
+<td>Met</td>
+</tr>
+<tr class="odd">
+<td>S7 Clock via RTC</td>
+<td>Met</td>
+</tr>
+<tr class="even">
+<td>S8 Text and numbers on the OLED</td>
+<td>Met</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="recognition-accuracy" class="level2">
+<h2 class="anchored" data-anchor-id="recognition-accuracy">Recognition Accuracy</h2>
+<p>Accuracy was measured on 57 recordings (19 words × 3 takes from one speaker). Each recording was tested against the other 56 using the firmware C code compiled on a host computer (<code>tests/host/vic_eval.c</code>).</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>Correct</th>
+<th>Accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Python prototype (midpoint)</td>
+<td>53 / 57</td>
+<td>93.0%</td>
+</tr>
+<tr class="even">
+<td>Firmware C</td>
+<td>56 / 57</td>
+<td>98.2%</td>
+</tr>
+</tbody>
+</table>
+<p>The one firmware error was “minus” recognized as “plus.” The project goal was 90%.</p>
+</section>
+<section id="timing-and-resources" class="level2">
+<h2 class="anchored" data-anchor-id="timing-and-resources">Timing and Resources</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Audio sample rate</td>
+<td>62.5 kHz, decimated to 15.625 kHz</td>
+</tr>
+<tr class="even">
+<td>Feature frame</td>
+<td>256 samples (16.4 ms), 12 bytes</td>
+</tr>
+<tr class="odd">
+<td>Delay after end of word</td>
+<td>131 ms (8 quiet frames) plus a few ms for DTW</td>
+</tr>
+<tr class="even">
+<td>Templates</td>
+<td>57 (19 words × 3), about 19 KB of flash</td>
+</tr>
+<tr class="odd">
+<td>OLED refresh</td>
+<td>about 25 ms per frame (about 40 frames/s)</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="fpga-simulation" class="level2">
+<h2 class="anchored" data-anchor-id="fpga-simulation">FPGA Simulation</h2>
+<p>The FPGA testbench passed: the picture received by the simulated OLED matched the expected picture, and every I2C byte was acknowledged. See <a href="./fpga-design.html#simulation">FPGA Design</a> for waveforms.</p>
+</section>
+<section id="limitations" class="level2">
+<h2 class="anchored" data-anchor-id="limitations">Limitations</h2>
+<ul>
+<li>The recognizer is speaker-dependent. A new user must re-enroll.</li>
+<li>Accuracy drops if the room noise during use is very different from the noise during enrollment.</li>
+<li>The timer is checked every 200 ms, so TIME UP can appear up to 0.2 s late.</li>
+<li>If the 32.768 kHz crystal fails to start, the RTC falls back to the internal LSI oscillator and the clock drifts by seconds per hour.</li>
+</ul>
+</section>
+<section id="photos-and-video" class="level2">
+<h2 class="anchored" data-anchor-id="photos-and-video">Photos and Video</h2>
+<video controls="" width="100%" src="media/demo.mp4">
+</video>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/photo-front.jpeg" class="img-fluid figure-img"></p>
+<figcaption>Front of the device.</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><img src="images/photo-back.jpeg" class="img-fluid figure-img"></p>
+<figcaption>Back of the device.</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
 
 
+</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -233,7 +399,7 @@ ul.task-list li input[type="checkbox"] {
     }
       var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
       var mailtoRegex = new RegExp(/^mailto:/);
-        var filterRegex = new RegExp('/' + window.location.host + '/');
+        var filterRegex = new RegExp("https:\/\/EduardoAmbrizLazo\.github\.io\/voice-integrated-calculator\/");
       var isInternal = (href) => {
           return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
       }
